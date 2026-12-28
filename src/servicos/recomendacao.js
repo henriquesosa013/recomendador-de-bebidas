@@ -75,7 +75,7 @@ export function avisarFalta(falta) {
   if (falta.length === 0) return '';
   const partes = falta.map((nome) => {
     const sensacao = nome.replace('sem ser ', '');
-    const verbo = ['café', 'chocolate'].includes(sensacao) ? 'tem' : 'é';
+    const verbo = ['café', 'chocolate', 'teor médio'].includes(sensacao) ? 'tem' : 'é';
     return `${nome === sensacao ? 'não ' : ''}${verbo} ${sensacao}`;
   });
   return ` Só um aviso: ${partes.join(' e ')}.`;

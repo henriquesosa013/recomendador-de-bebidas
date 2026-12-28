@@ -1,11 +1,11 @@
 // Descobre no pedido o que dá para conferir por regra: doçura, força, temperatura, sensações.
-import { CONCEITOS, NEGACOES } from '../cadastro/expressoes.js';
+import { CONCEITOS, NEGACOES, NEGACOES_TOTAIS } from '../cadastro/expressoes.js';
 
 // Palavras que não mudam o sentido: "não gosto de café" e "não gosto café" viram a mesma coisa.
 const IGNORADAS = new Set(
   'a o as os um uma algo alguma coisa que seja ser de do da com pra para drink bebida'.split(' '),
 );
-const MAX_PALAVRAS = 3;
+const MAX_PALAVRAS = 4;
 
 // "Geladinhas" e "geladinho" viram a mesma raiz: sem acento, plural nem gênero.
 function simplificar(palavra) {
@@ -28,10 +28,11 @@ const chaveDe = (texto) => separarPalavras(texto).join(' ');
 function montarDicionario() {
   const dicionario = new Map();
   // Primeiro as negadas, depois as normais: "pouco álcool" cadastrado à mão tem prioridade.
-  for (const { termos, nao } of CONCEITOS) {
+  for (const { termos, nao, zero = nao } of CONCEITOS) {
     if (!nao) continue;
     for (const termo of termos) {
       for (const negacao of NEGACOES) dicionario.set(chaveDe(`${negacao} ${termo}`), nao);
+      for (const negacao of NEGACOES_TOTAIS) dicionario.set(chaveDe(`${negacao} ${termo}`), zero);
     }
   }
   for (const { termos, sim } of CONCEITOS) {
@@ -41,6 +42,12 @@ function montarDicionario() {
 }
 
 const DICIONARIO = montarDicionario();
+
+// "Não muito forte nem muito fraco" pede o que serve para os dois. Se nada serve, vale a última.
+function juntarForcas(anterior, nova) {
+  const emComum = nova.filter((forca) => anterior?.includes(forca));
+  return emComum.length > 0 ? emComum : nova;
+}
 
 export function interpretarPedido(pedido) {
   const palavras = separarPalavras(pedido);
@@ -59,6 +66,7 @@ export function interpretarPedido(pedido) {
 
     const expressao = palavras.slice(i, i + tamanho).join(' ');
     const { quer = [], evita = [], ...valores } = DICIONARIO.get(expressao);
+    if (valores.forca) valores.forca = juntarForcas(preferencias.forca, valores.forca);
     Object.assign(preferencias, valores);
     preferencias.quer.push(...quer);
     preferencias.evita.push(...evita);

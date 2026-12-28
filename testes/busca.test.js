@@ -32,3 +32,18 @@ test('a regra supera uma pequena diferença de semelhança', () => {
   assert.deepEqual(ordem('me surpreenda'), ['Martini', 'Quentão']);
   assert.deepEqual(ordem('bebida quente'), ['Quentão', 'Martini']);
 });
+
+test('o nome da força diz o que foi pedido', () => {
+  const nomes = (forca, pedido) => {
+    const { cumpre, falta } = ordenar(criar('Teste', 'doce', forca, [], [1, 0]), pedido);
+    return { cumpre, falta };
+  };
+  const media = 'não muito forte nem muito fraco';
+  assert.deepEqual(nomes('médio', media), { cumpre: ['teor médio'], falta: [] });
+  assert.deepEqual(nomes('forte', media), { cumpre: [], falta: ['teor médio'] });
+  for (const forca of ['médio', 'forte']) {
+    assert.deepEqual(nomes(forca, 'não muito fraco'), { cumpre: ['sem ser leve'], falta: [] });
+  }
+  assert.deepEqual(nomes('fraco', 'não muito fraco'), { cumpre: [], falta: ['sem ser leve'] });
+  assert.deepEqual(nomes('forte', 'algo leve'), { cumpre: [], falta: ['leve'] });
+});

@@ -30,6 +30,11 @@ export async function carregarBebidas() {
   });
 }
 
+function nomeDaForca(forca) {
+  if (!forca.includes('forte')) return forca.includes('fraco') ? 'leve' : 'teor médio';
+  return forca.includes('médio') ? 'sem ser leve' : 'forte';
+}
+
 // Confere cada preferência do pedido: [{ nome: 'forte', cumpriu: true }, ...]
 export function conferirPreferencias(bebida, { docura, forca, quente, quer, evita }) {
   const tem = (sensacao) => bebida.sensacoes.includes(sensacao);
@@ -40,7 +45,7 @@ export function conferirPreferencias(bebida, { docura, forca, quente, quer, evit
     const nome = docura.includes('doce') ? 'doce' : docura.includes('pouco doce') ? 'pouco doce' : 'seca';
     conferir(nome, docura.includes(bebida.docura));
   }
-  if (forca) conferir(forca.includes('forte') ? 'forte' : 'leve', forca.includes(bebida.forca));
+  if (forca) conferir(nomeDaForca(forca), forca.includes(bebida.forca));
   if (quente !== null) conferir(quente ? 'quente' : 'gelada', tem('quente') === quente);
   for (const sensacao of quer) conferir(sensacao, tem(sensacao));
   for (const sensacao of evita) conferir(`sem ser ${sensacao}`, !tem(sensacao));

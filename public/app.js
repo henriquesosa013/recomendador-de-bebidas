@@ -12,6 +12,11 @@ const recado = document.querySelector('#recado');
 const exemplos = document.querySelector('#exemplos');
 const resultados = document.querySelector('#resultados');
 
+const TITULO = document.title;
+const voltar = criar('button', 'voltar', 'Voltar ao início');
+voltar.type = 'button';
+recado.after(voltar);
+
 document.querySelector('#prateleira').innerHTML =
   ['coupe', 'alto', 'martini', 'baixo', 'flute', 'taca', 'caneca'].map((tipo) => desenharCopo(tipo)).join('');
 
@@ -90,16 +95,33 @@ async function pedirDrinks(pedido, signal) {
     body: JSON.stringify({ pedido }),
     signal,
   });
-  const corpo = await resposta.json().catch(() => ({}));
+  const corpo = await resposta.json().catch((erro) => {
+    if (erro.name === 'AbortError') throw erro;
+    if (resposta.ok) throw new Error('A resposta chegou incompleta. Tente de novo.');
+    return {};
+  });
   if (!resposta.ok) throw new Error(corpo.erro ?? 'O servidor não respondeu como esperado.');
   return corpo;
 }
 
 let buscaAtual = null;
+const respostas = new Map(); // voltar e avançar no navegador não precisam chamar a LLM de novo
+
+function mostrarInicio() {
+  buscaAtual?.abort();
+  buscaAtual = null;
+  campo.value = '';
+  document.title = TITULO;
+  resultados.replaceChildren();
+  mudarEstado('inicio');
+}
 
 async function buscar(pedido) {
   buscaAtual?.abort(); // um pedido novo substitui o anterior
   if (pedido.length < MIN_CARACTERES) {
+    buscaAtual = null;
+    document.title = TITULO;
+    history.replaceState(null, '', location.pathname);
     mudarEstado('inicio', 'Escreva pelo menos uma palavra, como “azedo” ou “cremoso”.');
     resultados.replaceChildren();
     campo.focus();
@@ -109,14 +131,17 @@ async function buscar(pedido) {
   const busca = new AbortController();
   buscaAtual = busca;
   resultados.replaceChildren();
+  document.title = `${pedido} | ${TITULO}`;
   mudarEstado('buscando', 'Escolhendo três drinks e escrevendo o motivo de cada um.');
   const demora = setTimeout(() => {
     recado.textContent = 'Ainda escrevendo. A primeira busca demora mais, porque os modelos estão carregando.';
   }, AVISO_DEMORA_MS);
 
   try {
-    const { aviso, recomendacoes } = await pedirDrinks(pedido, busca.signal);
+    const resposta = respostas.get(pedido) ?? (await pedirDrinks(pedido, busca.signal));
     if (busca !== buscaAtual) return;
+    const { aviso, recomendacoes } = resposta;
+    if (aviso || Array.isArray(recomendacoes)) respostas.set(pedido, resposta);
     if (aviso) return mudarEstado('aviso', aviso);
     resultados.append(...recomendacoes.map(criarDrink));
     pagina.style.setProperty('--cor-drink', corDaBebida(recomendacoes[0]));
@@ -130,14 +155,41 @@ async function buscar(pedido) {
   }
 }
 
+// Cada pesquisa tem o seu endereço (?pedido=...), então dá para voltar, atualizar e salvar o link.
+const pedidoDoEndereco = () => new URLSearchParams(location.search).get('pedido')?.trim() ?? '';
+
+function pesquisar(pedido) {
+  if (pedido.length >= MIN_CARACTERES && pedido !== pedidoDoEndereco()) {
+    history.pushState(null, '', `?${new URLSearchParams({ pedido })}`);
+  }
+  buscar(pedido);
+}
+
+function abrirEndereco() {
+  const pedido = pedidoDoEndereco();
+  if (!pedido) return mostrarInicio();
+  campo.value = pedido;
+  buscar(pedido);
+}
+
+window.addEventListener('popstate', abrirEndereco);
+voltar.addEventListener('click', () => {
+  history.pushState(null, '', location.pathname);
+  mostrarInicio();
+  scrollTo(0, 0);
+  campo.focus();
+});
+
 formulario.addEventListener('submit', (evento) => {
   evento.preventDefault();
-  buscar(campo.value.trim());
+  pesquisar(campo.value.trim());
 });
 
 exemplos.addEventListener('click', (evento) => {
   const botao = evento.target.closest('button');
   if (!botao) return;
   campo.value = botao.textContent;
-  buscar(campo.value);
+  pesquisar(campo.value);
 });
+
+if (pedidoDoEndereco()) abrirEndereco();
