@@ -1,0 +1,58 @@
+/* Versão colorida: vem depois do estilo.css e troca só as cores.
+   No resultado, a página fica da cor do drink que mais combina. */
+:root {
+  --vidro: #ffc83d;
+  --vidro-claro: #fff9ea;
+  --tinta: #3b0d3a;
+  --tinta-suave: #63305a;
+  --risco: rgb(59 13 58 / 0.2);
+  --framboesa: #d11a56;
+}
+
+/* Clareia a cor do drink sempre até o mesmo ponto: até café deixa o texto legível. */
+body, .drink { --giro: 0; --fundo: oklch(from var(--cor-drink, #ffc83d) 0.87 clamp(0.09, c, 0.14) calc(h + var(--giro))); }
+/* Drinks parecidos têm a mesma cor, então a 2ª e a 3ª opções giram o tom para não virar tudo uma cor só. */
+.drink:nth-child(2) { --giro: -70; }
+.drink:nth-child(3) { --giro: 95; }
+.drink .liquido { filter: saturate(1.4) brightness(0.92); }
+body { transition: background-color 500ms ease; }
+[data-estado='pronto'] { background: var(--fundo); }
+
+.barra { box-shadow: 0 16px 36px -14px rgb(59 13 58 / 0.4); }
+.barra:focus-within { box-shadow: 0 0 0 3px var(--tinta), 0 16px 36px -14px rgb(59 13 58 / 0.4); }
+.barra input::placeholder { color: #7d5a72; }
+.barra button { background: var(--framboesa); color: #fff; }
+
+.exemplos button { box-shadow: none; font-weight: 500; }
+.exemplos li:nth-child(1) button { background: #ffb3c7; }
+.exemplos li:nth-child(2) button { background: #ff8f5a; }
+.exemplos li:nth-child(3) button { background: #cdb0ff; }
+.exemplos li:nth-child(4) button { background: #8fe0b4; }
+
+@media (hover: hover) and (pointer: fine) {
+  .barra button:hover { background: #b01246; }
+  .exemplos button:hover { background: var(--vidro-claro); }
+}
+
+/* A prateleira já começa servida, cada copo com uma cor */
+.vidro { fill: rgb(255 255 255 / 0.62); }
+.prateleira .liquido { transform: none; }
+.prateleira .copo:nth-child(1) .liquido > rect:first-child { fill: #e8305f; }
+.prateleira .copo:nth-child(2) .liquido > rect:first-child { fill: #39b885; }
+.prateleira .copo:nth-child(3) .liquido > rect:first-child { fill: #8a5cf0; }
+.prateleira .copo:nth-child(4) .liquido > rect:first-child { fill: #f0561d; }
+.prateleira .copo:nth-child(5) .liquido > rect:first-child { fill: #ff8fb0; }
+.prateleira .copo:nth-child(6) .liquido > rect:first-child { fill: #a3164f; }
+.prateleira .copo:nth-child(7) .liquido > rect:first-child { fill: #2d8fd0; }
+
+/* A 2ª e a 3ª opções ficam em blocos, cada uma com um tom */
+.resultados { gap: 24px; }
+.drink:first-child { border-bottom: 0; padding-bottom: 32px; }
+.drink:not(:first-child) { padding: 32px; border-radius: 24px; background: var(--fundo); box-shadow: 0 0 0 1px rgb(59 13 58 / 0.08), 0 16px 36px -20px rgb(59 13 58 / 0.4); }
+
+@media (max-width: 600px) {
+  .drink:not(:first-child) { padding: 24px 20px; grid-template-columns: 64px 1fr; gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+}

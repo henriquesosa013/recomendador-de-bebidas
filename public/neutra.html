@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Descreva uma sensação e receba três drinks que combinam com ela.">
+  <meta name="theme-color" content="#e6edea">
+  <title>Que drink combina?</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="preload" href="fontes/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="neutra.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="efeitos.js"></script>
+</head>
+<body data-estado="inicio">
+  <header class="topo">
+    <h1>O que você quer <span class="liquida">sentir?</span></h1>
+
+    <form class="barra" id="formulario" novalidate>
+      <label class="so-leitor" for="pedido">Descreva a sensação ou o sabor</label>
+      <input id="pedido" name="pedido" type="text" maxlength="300" autocomplete="off" enterkeyhint="search"
+        placeholder="Azedinho, bem gelado, com limão" aria-describedby="recado">
+      <button type="submit">Achar drinks</button>
+    </form>
+    <p class="recado" id="recado" role="status"></p>
+
+    <ul class="exemplos" id="exemplos" aria-label="Exemplos de pedido">
+      <li><button type="button">Cremoso, tipo sobremesa</button></li>
+      <li><button type="button">Quente para uma noite fria</button></li>
+      <li><button type="button">Defumado e forte</button></li>
+      <li><button type="button">Refrescante com hortelã</button></li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="prateleira" id="prateleira" aria-hidden="true"></div>
+    <section class="resultados" id="resultados" aria-label="Drinks recomendados"></section>
+  </main>
+
+  <footer>Todos os drinks têm álcool. Beba com moderação.</footer>
+</body>
+</html>

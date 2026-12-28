@@ -1,0 +1,8 @@
+node_modules/
+.env
+
+# As receitas vieram do site Diffords: não publicar os dados nem o que for gerado deles
+data/
+
+# Configuração local do Claude Code
+.claude/settings.local.json

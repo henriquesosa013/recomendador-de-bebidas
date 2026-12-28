@@ -1,0 +1,83 @@
+/* Versão com efeitos: vem depois do estilo.css e usa as cores dele, mais uma só cor viva.
+   Busca no centro e os três drinks lado a lado, em cima do mesmo balcão. */
+:root { --campari: #d13c1f; }
+
+.topo { display: flex; flex-direction: column; align-items: center; text-align: center; }
+footer { text-align: center; }
+
+/* "sentir?" enche de Campari enquanto a pessoa escreve. O nível vem do efeitos.js. */
+.liquida {
+  color: transparent;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 5C17 -2 33 -2 50 5S83 12 100 5V200H0Z' fill='%23d13c1f'/%3E%3C/svg%3E"),
+    linear-gradient(var(--tinta), var(--tinta));
+  background-repeat: repeat-x, repeat;
+  background-size: 1.2em 2.4em, auto;
+  background-position: 0 var(--nivel, 1.3em), 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 700ms var(--ease-out);
+  animation: onda 3.5s linear infinite;
+}
+@keyframes onda { from { background-position-x: 0, 0; } to { background-position-x: 1.2em, 0; } }
+
+.barra { width: 100%; max-width: 680px; }
+.barra:focus-within { box-shadow: 0 0 0 2px var(--campari), 0 12px 32px -12px rgb(16 37 30 / 0.26); }
+.barra button { background: var(--campari); color: #fff; }
+
+.exemplos { justify-content: center; }
+.exemplos button { position: relative; overflow: hidden; isolation: isolate; transition: transform 160ms var(--ease-out), color 160ms ease; }
+.exemplos button::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--campari);
+  transform: translateY(101%); transition: transform 240ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .barra button:hover { background: #b23016; }
+  .exemplos button:hover { background: transparent; color: #fff; }
+  .exemplos button:hover::before { transform: none; }
+}
+
+/* Copos: cada um reage ao mouse (efeitos.js) */
+.prateleira .liquido { transform: translateY(90%); transition: transform 600ms var(--ease-out); }
+.prateleira .liquido > rect:first-child { fill: var(--campari); }
+.bolhas circle { animation: subir 2.4s linear infinite; }
+.bolhas circle:nth-child(2) { animation-duration: 3.1s; animation-delay: -1.2s; }
+.bolhas circle:nth-child(3) { animation-duration: 2.7s; animation-delay: -0.5s; }
+.bolhas circle:nth-child(4) { animation-duration: 3.4s; animation-delay: -2.1s; }
+.bolhas circle:nth-child(5) { animation-duration: 2.9s; animation-delay: -1.7s; }
+@keyframes subir {
+  from { transform: translateY(26px); opacity: 0; }
+  25%, 75% { opacity: 1; }
+  to { transform: translateY(-26px); opacity: 0; }
+}
+.vapor { animation: vapor 3s ease-in-out infinite alternate; }
+@keyframes vapor { from { transform: translateY(5px); opacity: 0.25; } to { transform: translateY(-5px); opacity: 0.7; } }
+
+.pontos .cheio { background: var(--campari); }
+.drink .texto { animation: chegar 420ms var(--ease-out) both; }
+.drink:nth-child(2) .texto { animation-delay: 90ms; }
+.drink:nth-child(3) .texto { animation-delay: 150ms; }
+@keyframes chegar { from { opacity: 0; transform: translateY(14px); } }
+
+/* Na tela larga, figura e texto ocupam as mesmas duas linhas nas três colunas:
+   assim os copos pousam na mesma altura, sobre uma linha contínua. */
+@media (min-width: 821px) {
+  .resultados { grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: auto auto; gap: 0; }
+  .drink, .drink:first-child {
+    grid-column: auto; grid-row: span 2; grid-template-columns: 1fr; grid-template-rows: subgrid;
+    gap: 0; padding: 0; border: 0; align-items: stretch;
+  }
+  .drink .figura { display: flex; align-items: flex-end; justify-content: center; border-bottom: 2px solid var(--tinta); }
+  .drink .copo { width: min(100%, 190px); margin-bottom: -6px; }
+  .drink:first-child .copo { width: min(100%, 270px); margin-bottom: -8px; }
+  .drink .texto { padding: 32px 0 0 32px; }
+  .drink:first-child .texto { padding: 28px 24px 0 0; }
+  .drink:first-child h2 { font-size: clamp(2rem, 3.4vw, 2.75rem); }
+  .drink:first-child .motivo { font-size: 1.125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquida, .bolhas circle, .vapor { animation: none; }
+  .liquida, .prateleira .liquido, .exemplos button::before { transition: none; }
+  .drink:nth-child(n) .texto { animation: surgir 300ms ease both; }
+}

@@ -1,0 +1,13 @@
+/* Troca o vermelho da versão neutra por azul. Vem depois do neutra.css. */
+:root { --campari: #1b74c4; }
+
+/* A cor vai escrita dentro da imagem da onda: mude aqui também (%23 é o #). */
+.liquida {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 5C17 -2 33 -2 50 5S83 12 100 5V200H0Z' fill='%231b74c4'/%3E%3C/svg%3E"),
+    linear-gradient(var(--tinta), var(--tinta));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .barra button:hover { background: #155fa3; }
+}

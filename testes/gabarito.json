@@ -1,0 +1,385 @@
+[
+  {
+    "pedido": "quero um drink com café",
+    "certas": [
+      "Affogato Cocktail",
+      "Avalanche Shot",
+      "B-52 Shot",
+      "Bartender's Root Beer",
+      "Black Russian",
+      "Cachaça Expresso",
+      "Calypso Coffee (Hot)",
+      "Coffee Coolatta",
+      "Coffee Grand Marnier",
+      "Espresso Martini",
+      "Grappacino",
+      "Hot Shot",
+      "Irish Coffee",
+      "Monk's Candy Bar",
+      "Mudslide",
+      "Out to Sea",
+      "Poderoso",
+      "Revolver",
+      "Russian Nail",
+      "Tara The Great",
+      "The Straggler",
+      "Vodka Espresso",
+      "White Russian Cocktail"
+    ]
+  },
+  {
+    "pedido": "algo bem refrescante com hortelã",
+    "certas": [
+      "Apple Mojito",
+      "Cuban Pete",
+      "French Pearl",
+      "Fu Manchu Daiquiri",
+      "Krakow Tea",
+      "Mint Julep Cocktail",
+      "Mojito Cocktail",
+      "Palm Springs",
+      "Parisien Mojito",
+      "Royal Mojito",
+      "Sensation",
+      "Southside",
+      "Tequila Smash",
+      "Zelda Cocktail"
+    ]
+  },
+  {
+    "pedido": "uma bebida servida quente, para o inverno",
+    "certas": [
+      "Bourbon Skin",
+      "Calypso Coffee (Hot)",
+      "Hot Buttered Rum Cocktail",
+      "Hot Buttered Whiskey",
+      "Hot Cherry",
+      "Hot Red Blooded Frenchman",
+      "Hot Rum Punch",
+      "Hot Shot",
+      "Hot Toddy (Hot Scotch & Lemon)",
+      "Irish Coffee",
+      "Mulled Wine",
+      "Spiked Apple Cider (Hot)"
+    ]
+  },
+  {
+    "pedido": "um drink tropical com abacaxi e coco",
+    "certas": [
+      "Bahamas Daiquiri",
+      "Banana Colada",
+      "Bobo Five",
+      "Caribbean Piña Colada",
+      "Painkiller"
+    ]
+  },
+  {
+    "pedido": "algo com espumante para comemorar",
+    "certas": [
+      "Aperol Spritz / Aperitivo Spritz",
+      "Atomic Cocktail",
+      "Bellini (Difford's recipe)",
+      "Chambord Royal",
+      "French 75 (Difford's recipe)",
+      "Hugo",
+      "Kir Royale Cocktail",
+      "Lush",
+      "Midnight Moon",
+      "Mimosa",
+      "Porn Star Martini",
+      "Royal Mojito"
+    ]
+  },
+  {
+    "pedido": "bem amargo, para quem gosta de Campari",
+    "certas": [
+      "Africa Danz",
+      "Americano",
+      "Avion de Papel",
+      "Bad Hombre",
+      "Bergamon Sour",
+      "Blood Orange Cocktail",
+      "Boulevardier Cocktail",
+      "Brown Bomber cocktail",
+      "Diamond Dog",
+      "Dolce-Amaro",
+      "Garibaldi",
+      "Genoa Vodka",
+      "Industry Sour",
+      "Negroni Cocktail",
+      "Paper Plane",
+      "Remember Venice",
+      "Serpientes en el Avion",
+      "The Healer"
+    ]
+  },
+  {
+    "pedido": "quero sentir a ardência da pimenta",
+    "certas": [
+      "Bloody Mary (Modern Recipe)",
+      "Burning Bush shot(s)",
+      "Cajun Martini",
+      "Fuego Manzana No.2",
+      "Habano Banano Mexicano (triple \"o\")",
+      "Michelada",
+      "Peppered Mary",
+      "Poision Lips",
+      "Wicked Watermelon"
+    ]
+  },
+  {
+    "pedido": "um drink bem azedinho e cítrico",
+    "certas": [
+      "Amaretto Sour",
+      "Aviation Cocktail (Difford's recipe)",
+      "Avion de Papel",
+      "Bee's Knees",
+      "Bison Sour",
+      "Bramble",
+      "Caipirinha",
+      "Caipiroska",
+      "Cherry Ginger Cocktail",
+      "Citrus Martini",
+      "Daiquiri (straight-up)",
+      "Fu Manchu Daiquiri",
+      "Gin Basil Smash",
+      "Gin Fizz",
+      "Gold Rush",
+      "Jasmine",
+      "John Daly",
+      "Jon 's Gun Metal Blue cocktail",
+      "Judgement Day",
+      "Kaven's Gin Basil Smash",
+      "L'Orange Martini",
+      "Lemon Drop",
+      "Lime-Guava Cocktail",
+      "Mango Collins",
+      "Mango Margarita (served 'straight up')",
+      "Mango Rum Cooler",
+      "Margarita on-the-rocks (Difford's recipe)",
+      "Passoa Margarita",
+      "Pisco Sour (Difford's recipe)",
+      "Sidecar",
+      "Sloe Daiquiri",
+      "Smokin' Hot Mexican",
+      "Southside",
+      "Steve's Fitzgerald",
+      "Stockholm Sour",
+      "Stone Sour",
+      "The Aviation #3",
+      "Tom Collins",
+      "Tommy's Margarita",
+      "Velvet Fog",
+      "Whiskey Sour",
+      "White Lady Cocktail",
+      "White Water Sour"
+    ]
+  },
+  {
+    "pedido": "uma sobremesa cremosa com chocolate",
+    "certas": [
+      "Affogato Cocktail",
+      "Brandy Alexander",
+      "Grasshopper",
+      "Monk's Candy Bar",
+      "Mudslide"
+    ]
+  },
+  {
+    "pedido": "forte, seco e direto, no estilo martini",
+    "certas": [
+      "Cajun Martini",
+      "Dry Martini (3:1 ratio)",
+      "Dutch Master",
+      "Filthy Dirty Martini",
+      "Gibson Dry Martini",
+      "Salty Martini",
+      "Sara's Rose-Hyp Martini",
+      "Vesper Dry Martini"
+    ]
+  },
+  {
+    "pedido": "quero aquele gostinho defumado",
+    "certas": [
+      "Bad Hombre",
+      "Black Sabbath",
+      "Give Me Fever",
+      "Habano Banano Mexicano (triple \"o\")",
+      "Jon 's Gun Metal Blue cocktail",
+      "Mezcal Jackson",
+      "Mission Bell",
+      "Naked & Famous",
+      "Olivier's Ultima Palabra",
+      "Other Word",
+      "Pastry War Margarita",
+      "Penicillin cocktail",
+      "Quincy Jones",
+      "Serpientes en el Avion",
+      "Smokin' Hot Mexican",
+      "The Straggler"
+    ]
+  },
+  {
+    "pedido": "uma bebida leve, com pouco álcool",
+    "certas": [
+      "Americano",
+      "Aperol Spritz / Aperitivo Spritz",
+      "Bellini (Difford's recipe)",
+      "Calypso Coffee (Hot)",
+      "Canarie",
+      "Diamond Dog",
+      "Garibaldi",
+      "Garibaldicus",
+      "Ginger 43",
+      "Heering Velvet",
+      "Highland Highball",
+      "Hugo",
+      "Kir Royale Cocktail",
+      "La Feuille Morte",
+      "La Momie",
+      "Limoncello Iced Tea",
+      "Michelada",
+      "Mimosa",
+      "Pompier"
+    ]
+  },
+  {
+    "pedido": "algo com sabor de maçã",
+    "certas": [
+      "Amber",
+      "Apple Mojito",
+      "Avenue",
+      "Cider House Rules",
+      "Fuego Manzana No.2",
+      "Gold Member",
+      "Hawaiian Cosmopolitan",
+      "Kentucky Mac",
+      "Krakow Tea",
+      "Kurrant Affair",
+      "Lemon Butter Cookie",
+      "Princess Mary's Pride",
+      "Salted Gingerbread Cocktail",
+      "Spiked Apple Cider (Hot)",
+      "The Apple Map"
+    ]
+  },
+  {
+    "pedido": "um drink floral e delicado",
+    "certas": [
+      "Act of Violets",
+      "Aviation Cocktail (Difford's recipe)",
+      "Catalizador",
+      "Hugo",
+      "Kaven's Gin Basil Smash",
+      "Kaven's Old Friend",
+      "Le Fleur Sauvage",
+      "Palma Violet Cocktail",
+      "Parisien Mojito",
+      "Protection Spell",
+      "Sara's Rose-Hyp Martini",
+      "Sloe Daiquiri",
+      "Stockholm Sour",
+      "Turkish Delight Cocktail"
+    ]
+  },
+  {
+    "pedido": "algo com morango, framboesa ou amora",
+    "certas": [
+      "Berry Caipirinha",
+      "Bobo Five",
+      "Bramble",
+      "Chambord Royal",
+      "Clover Club",
+      "Clover Leaf Martini No.2 (Modern Formula)",
+      "Lush",
+      "Red Earl (Salvatore's recipe)",
+      "Sangria Cocktail",
+      "Straight Outta Brooklyn"
+    ]
+  },
+  {
+    "pedido": "algo com tequila e limão, tipo margarita",
+    "certas": [
+      "Avion de Papel",
+      "Blue Velvet Margarita",
+      "Cider House Rules",
+      "El Diablo Cocktail",
+      "Fuego Manzana No.2",
+      "Mango Margarita (served 'straight up')",
+      "Margarita on-the-rocks (Difford's recipe)",
+      "Paloma",
+      "Passione Corsa",
+      "Passoa Margarita",
+      "Pastry War Margarita",
+      "Pineapple & Sage Margarita",
+      "Smokin' Hot Mexican",
+      "Tommy's Margarita"
+    ]
+  },
+  {
+    "pedido": "um drink frutado de maracujá",
+    "certas": [
+      "Andrew and Chris' Mai Goodness",
+      "Avenue",
+      "Bitterest Pill",
+      "Palm Springs",
+      "Passion Fruit Caipirinha",
+      "Passione Corsa",
+      "Passoa Margarita",
+      "Porn Star Martini",
+      "Um Bongo"
+    ]
+  },
+  {
+    "pedido": "quero sentir o gengibre",
+    "certas": [
+      "Amber",
+      "Cherry Ginger Cocktail",
+      "Dark 'N' Stormy (Difford's recipe)",
+      "Dead Man's Mule",
+      "El Diablo Cocktail",
+      "French Mule",
+      "Ginger 43",
+      "Kentucky Mac",
+      "Moscow Mule",
+      "Northern Sun",
+      "Penicillin cocktail",
+      "Poire de Vivre",
+      "Red Earl (Salvatore's recipe)",
+      "Salted Gingerbread Cocktail",
+      "The Caitlin Peach",
+      "The RBG",
+      "Whoop It Up"
+    ]
+  },
+  {
+    "pedido": "um drink de whisky encorpado para beber devagar",
+    "certas": [
+      "Black Sabbath",
+      "Boulevardier Cocktail",
+      "Brown Bomber cocktail",
+      "Godfather Cocktail",
+      "Manhattan (Sweet)",
+      "Michael's Jäger Old-Fashioned",
+      "Midtown Muse",
+      "Old Fashioned",
+      "Remember Venice",
+      "Revolver",
+      "Rob Roy Cocktail",
+      "Rusty Nail cocktail",
+      "Scotch Adonis",
+      "Yes or Noyau?"
+    ]
+  },
+  {
+    "pedido": "algo salgado, tipo aperitivo",
+    "certas": [
+      "Bloody Mary (Modern Recipe)",
+      "Filthy Dirty Martini",
+      "Michelada",
+      "Peppered Mary",
+      "Saltecca",
+      "Salty Martini"
+    ]
+  }
+]

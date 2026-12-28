@@ -1,0 +1,179 @@
+@font-face { font-family: 'Funnel Display'; src: url('fontes/funnel-display.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: 'Funnel Sans'; src: url('fontes/funnel-sans.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
+
+/* A página é da cor do vidro. As únicas cores fortes são as dos drinks. */
+:root {
+  color-scheme: light;
+  --vidro: #e6edea;
+  --vidro-claro: #f7faf9;
+  --tinta: #10251e;
+  --tinta-suave: #47605a;
+  --risco: rgb(16 37 30 / 0.16);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --lado: clamp(20px, 5vw, 72px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+body {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--vidro);
+  color: var(--tinta);
+  font: 400 17px/1.55 'Funnel Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+.topo, main, footer { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: var(--lado); }
+.topo { padding-top: clamp(40px, 9vh, 104px); }
+
+h1, h2 { font-family: 'Funnel Display', system-ui, sans-serif; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 6.4vw, 5rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+
+/* Barra de busca */
+.barra {
+  display: flex;
+  gap: 8px;
+  max-width: 760px;
+  margin-top: clamp(24px, 4vh, 40px);
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--vidro-claro);
+  box-shadow: 0 0 0 1px rgb(16 37 30 / 0.08), 0 1px 2px rgb(16 37 30 / 0.06), 0 12px 32px -12px rgb(16 37 30 / 0.18);
+  transition: box-shadow 200ms ease;
+}
+.barra:focus-within { box-shadow: 0 0 0 2px var(--tinta), 0 12px 32px -12px rgb(16 37 30 / 0.26); }
+.barra input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 0; background: none; font-size: 1.125rem; outline: none; }
+.barra input::placeholder { color: #5f746e; opacity: 1; }
+.barra button {
+  flex-shrink: 0;
+  height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tinta);
+  color: var(--vidro-claro);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.barra button:active, .exemplos button:active { transform: scale(0.97); }
+
+.recado { min-height: 1.55em; margin-top: 16px; max-width: 65ch; color: var(--tinta-suave); overflow-wrap: anywhere; }
+[data-estado='aviso'] .recado, [data-estado='erro'] .recado { color: var(--tinta); font-weight: 500; }
+
+.exemplos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.exemplos button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--risco);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+[data-estado='pronto'] .exemplos { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .barra button:hover { background: #24463b; }
+  .exemplos button:hover { background: var(--vidro-claro); }
+}
+
+/* Copos */
+.copo { display: block; width: 100%; height: auto; overflow: visible; }
+.vidro { fill: rgb(255 255 255 / 0.5); }
+.contorno, .vapor { fill: none; stroke: var(--tinta); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.vapor { stroke: var(--tinta-suave); opacity: 0.6; }
+.liquido, .liquido > rect { transform-box: fill-box; }
+
+/* Prateleira: vazia no início, enche e esvazia enquanto busca */
+main { padding-bottom: 56px; }
+.prateleira {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(8px, 3vw, 40px);
+  align-items: end;
+  margin-top: clamp(40px, 8vh, 88px);
+  border-bottom: 2px solid var(--tinta);
+}
+.prateleira .copo { margin-bottom: -2px; }
+.prateleira .liquido { transform: translateY(90%); transition: transform 400ms var(--ease-out); }
+[data-estado='pronto'] .prateleira { display: none; }
+[data-estado='buscando'] .prateleira .liquido { animation: encher 1.8s var(--ease-in-out) infinite alternate; }
+.prateleira .copo:nth-child(2) .liquido { animation-delay: 140ms; }
+.prateleira .copo:nth-child(3) .liquido { animation-delay: 260ms; }
+.prateleira .copo:nth-child(4) .liquido { animation-delay: 360ms; }
+.prateleira .copo:nth-child(5) .liquido { animation-delay: 440ms; }
+.prateleira .copo:nth-child(6) .liquido { animation-delay: 500ms; }
+.prateleira .copo:nth-child(7) .liquido { animation-delay: 550ms; }
+@keyframes encher { from { transform: translateY(90%); } to { transform: translateY(8%); } }
+
+/* Resultados: o primeiro é o que mais combina, então ocupa mais espaço */
+.resultados { display: none; grid-template-columns: 1fr 1fr; gap: clamp(48px, 7vh, 80px) clamp(32px, 6vw, 88px); margin-top: clamp(32px, 5vh, 56px); }
+[data-estado='pronto'] .resultados { display: grid; }
+.drink { display: grid; grid-template-columns: 132px 1fr; gap: 28px; align-items: start; min-width: 0; }
+.drink:first-child { grid-column: 1 / -1; grid-template-columns: minmax(220px, 340px) 1fr; gap: clamp(32px, 6vw, 88px); padding-bottom: clamp(40px, 6vh, 64px); border-bottom: 1px solid var(--risco); }
+.texto { min-width: 0; animation: surgir 300ms var(--ease-out) both; }
+.drink h2 { font-size: 1.625rem; font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.drink:first-child h2 { font-size: clamp(2rem, 4.4vw, 3.5rem); line-height: 1.03; letter-spacing: -0.03em; }
+.motivo { margin-top: 12px; max-width: 58ch; text-wrap: pretty; }
+.drink:first-child .motivo { margin-top: 18px; font-size: 1.25rem; line-height: 1.5; }
+
+.ficha { display: grid; gap: 8px; margin-top: 20px; font-size: 0.9375rem; }
+.drink:first-child .ficha { margin-top: 28px; }
+.ficha > div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; }
+.ficha dt { color: var(--tinta-suave); }
+.pontos { display: inline-flex; gap: 4px; margin-right: 10px; }
+.pontos i { width: 14px; height: 6px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--tinta-suave); }
+.pontos .cheio { background: var(--tinta); box-shadow: none; }
+
+
+.receita { margin-top: 24px; font-size: 0.9375rem; line-height: 1.4; }
+.receita h3 { margin: 0 0 10px; font: 600 1.0625rem/1.3 'Funnel Display', system-ui, sans-serif; }
+.receita ul + h3 { margin-top: 20px; }
+.receita ul li { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--risco); }
+.receita b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.receita small { display: block; color: var(--tinta-suave); font-size: 0.8125rem; }
+.receita ol { display: grid; gap: 6px; margin: 0; padding-left: 1.25em; max-width: 58ch; }
+
+/* O líquido subindo é o movimento principal da tela */
+.drink .liquido { animation: servir 900ms var(--ease-out) both; }
+.drink:nth-child(2) .liquido { animation-delay: 90ms; }
+.drink:nth-child(3) .liquido { animation-delay: 150ms; }
+@keyframes servir { from { transform: translateY(90%); } }
+@keyframes surgir { from { opacity: 0; } }
+
+footer { padding-block: 24px 32px; color: var(--tinta-suave); font-size: 0.9375rem; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 820px) {
+  .resultados { grid-template-columns: 1fr; }
+  .drink:first-child { grid-template-columns: 200px 1fr; gap: 32px; }
+}
+@media (max-width: 600px) {
+  .barra button { padding: 0 18px; }
+  .prateleira { grid-template-columns: repeat(4, 1fr); }
+  .prateleira .copo:nth-child(n + 5) { display: none; }
+  .drink, .drink:first-child { grid-template-columns: 84px 1fr; gap: 20px; align-items: start; }
+  .drink:first-child { grid-template-columns: 1fr; gap: 20px; }
+  .drink:first-child .figura { width: 176px; }
+  .drink:first-child .motivo { font-size: 1.125rem; }
+}
+@media (max-width: 420px) {
+  .barra { flex-direction: column; }
+  .barra input { flex: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drink .liquido, .drink:nth-child(n) .liquido { animation: surgir 300ms ease both; }
+  .prateleira .liquido { transition: none; }
+  [data-estado='buscando'] .prateleira .liquido { transform: translateY(40%); animation: pulsar 1.8s ease infinite alternate; animation-delay: 0ms; }
+  @keyframes pulsar { from { opacity: 0.3; } }
+}
