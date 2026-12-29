@@ -67,7 +67,6 @@ function criarReceita({ ingredientes, preparo }) {
 function criarDrink(drink) {
   const artigo = criar('article', 'drink');
   const cor = corDaBebida(drink);
-  artigo.style.setProperty('--cor-drink', cor); // usada pela versão colorida
   const figura = criar('div', 'figura');
   figura.innerHTML = desenharCopo(tipoDoCopo(drink.copo), { cor, sensacoes: drink.sensacoes });
 

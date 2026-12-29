@@ -1,15 +1,16 @@
-/* Versão com efeitos: vem depois do estilo.css e usa as cores dele, mais uma só cor viva.
+/* Efeitos e cor de destaque: vem depois do estilo.css e usa as cores dele, mais uma só cor viva.
    Busca no centro e os três drinks lado a lado, em cima do mesmo balcão. */
-:root { --campari: #d13c1f; }
+:root { --destaque: #1b74c4; }
 
 .topo { display: flex; flex-direction: column; align-items: center; text-align: center; }
 footer { text-align: center; }
 
-/* "sentir?" enche de Campari enquanto a pessoa escreve. O nível vem do efeitos.js. */
+/* "sentir?" enche de azul enquanto a pessoa escreve. O nível vem do efeitos.js.
+   A cor vai escrita dentro da imagem da onda: mude aqui também (%23 é o #). */
 .liquida {
   color: transparent;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 5C17 -2 33 -2 50 5S83 12 100 5V200H0Z' fill='%23d13c1f'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 5C17 -2 33 -2 50 5S83 12 100 5V200H0Z' fill='%231b74c4'/%3E%3C/svg%3E"),
     linear-gradient(var(--tinta), var(--tinta));
   background-repeat: repeat-x, repeat;
   background-size: 1.2em 2.4em, auto;
@@ -22,24 +23,24 @@ footer { text-align: center; }
 @keyframes onda { from { background-position-x: 0, 0; } to { background-position-x: 1.2em, 0; } }
 
 .barra { width: 100%; max-width: 680px; }
-.barra:focus-within { box-shadow: 0 0 0 2px var(--campari), 0 12px 32px -12px rgb(16 37 30 / 0.26); }
-.barra button { background: var(--campari); color: #fff; }
+.barra:focus-within { box-shadow: 0 0 0 2px var(--destaque), 0 12px 32px -12px rgb(16 37 30 / 0.26); }
+.barra button { background: var(--destaque); color: #fff; }
 
 .exemplos { justify-content: center; }
 .exemplos button { position: relative; overflow: hidden; isolation: isolate; transition: transform 160ms var(--ease-out), color 160ms ease; }
 .exemplos button::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--campari);
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--destaque);
   transform: translateY(101%); transition: transform 240ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .barra button:hover { background: #b23016; }
+  .barra button:hover { background: #155fa3; }
   .exemplos button:hover { background: transparent; color: #fff; }
   .exemplos button:hover::before { transform: none; }
 }
 
 /* Copos: cada um reage ao mouse (efeitos.js) */
 .prateleira .liquido { transform: translateY(90%); transition: transform 600ms var(--ease-out); }
-.prateleira .liquido > rect:first-child { fill: var(--campari); }
+.prateleira .liquido > rect:first-child { fill: var(--destaque); }
 .bolhas circle { animation: subir 2.4s linear infinite; }
 .bolhas circle:nth-child(2) { animation-duration: 3.1s; animation-delay: -1.2s; }
 .bolhas circle:nth-child(3) { animation-duration: 2.7s; animation-delay: -0.5s; }
@@ -53,7 +54,7 @@ footer { text-align: center; }
 .vapor { animation: vapor 3s ease-in-out infinite alternate; }
 @keyframes vapor { from { transform: translateY(5px); opacity: 0.25; } to { transform: translateY(-5px); opacity: 0.7; } }
 
-.pontos .cheio { background: var(--campari); }
+.pontos .cheio { background: var(--destaque); }
 .drink .texto { animation: chegar 420ms var(--ease-out) both; }
 .drink:nth-child(2) .texto { animation-delay: 90ms; }
 .drink:nth-child(3) .texto { animation-delay: 150ms; }

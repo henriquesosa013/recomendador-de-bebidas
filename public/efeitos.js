@@ -1,4 +1,4 @@
-// Efeitos da versão neutra: o líquido balança com o mouse, e escrever enche os copos.
+// Efeitos da página: o líquido balança com o mouse, e escrever enche os copos.
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const pagina = document.body;
 const campo = document.querySelector('#pedido');
