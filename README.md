@@ -14,17 +14,6 @@ Você descreve uma sensação, como "azedinho, bem gelado, com limão", e recebe
 
 O perfil de cada bebida (doçura, força e sensações) é calculado por código a partir dos ingredientes. A LLM só escreve texto: ela não escolhe os drinks nem define suas características.
 
-## Resultados
-
-A busca foi medida com 20 pedidos e uma lista de bebidas certas para cada um:
-
-| Medida | Acertos |
-| --- | --- |
-| Top 3 | 52 de 60 (87%) |
-| Top 5 | 82 de 100 (82%) |
-
-A lista de respostas certas foi montada com ajuda de IA, a partir do título e da receita. Ela não foi validada por um bartender, e algumas regras da busca foram corrigidas depois da primeira medição. Os números servem para comparar versões do projeto, não como prova de qualidade.
-
 ## Como rodar
 
 Você precisa do Node.js 22.9 ou mais novo e do Ollama aberto.
