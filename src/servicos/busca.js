@@ -18,7 +18,7 @@ const PESO_REGRAS = 0.3;
 const DESCONTO_GRAVE = 0.1;
 
 // Quantas bebidas o Qdrant devolve. A nota só reordena estas: quem fica de fora não aparece.
-// Com 100, as certas de "muito doce, sem acidez e com bastante álcool" ficavam de fora (tabela no README).
+// Com 100, as certas de "muito doce, sem acidez e com bastante álcool" ficavam de fora. Com 500, o gabarito fica igual ao da base inteira.
 const CANDIDATAS = 500;
 
 // Se faltar bebida, a busca abre mão de uma exigência por vez. A recusa ("sem gin") nunca sai.
