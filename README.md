@@ -2,6 +2,8 @@
 
 Você descreve uma sensação, como "azedinho, bem gelado, com limão", e recebe três drinks que combinam com ela, com o motivo da escolha e a receita em português.
 
+![Pedido "Quero um drink doce e com muito álcool" e os três drinks recomendados, com motivo e receita](docs/demo-doce-forte.gif)
+
 É um projeto de estudo de embeddings e RAG. Os modelos rodam no próprio computador, pelo [Ollama](https://ollama.com), sem API paga.
 
 ## Como funciona
@@ -122,11 +124,14 @@ npm run avaliar:busca -- 100  # mede com outro número de candidatas
 | `src/cadastro` | Ingredientes, expressões e apelidos conhecidos |
 | `scripts` | Preparação da base e avaliação |
 | `public` | Página em HTML, CSS e JavaScript puros |
+| `docs` | Imagem deste README |
 | `testes` | Testes automáticos e respostas esperadas da busca |
 
 ## Limitações
 
 - Todas as bebidas da base têm álcool.
+- Não use como garantia em caso de alergia: a recusa de um destilado depende das frases que o código reconhece.
+- Pedidos como "encorpado" ou "para beber devagar" ainda não têm regra própria.
 - Um pedido "azedo" ainda pode trazer uma bebida doce.
 
 ## Dados
