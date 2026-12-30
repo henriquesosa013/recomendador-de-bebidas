@@ -1,10 +1,12 @@
 // Expressões que a pessoa pode escrever e o que elas pedem.
 // "sim" vale para a expressão normal; "nao" vale quando ela é negada ("não muito doce").
 // "zero" vale quando a negação é total ("nada doce"). Sem ele, a negação total usa o "nao".
+// "menos" vale quando a negação só fala de quantidade ("não muito gin"). Sem ele, usa o "nao".
 //
 // docura e forca  valores aceitos do perfil
 // quente          true = servida quente, false = servida gelada
 // quer e evita    sensações que a bebida deve ter ou não ter
+// leva e naoLeva  destilados que a bebida deve ter ou não ter
 const DOCE = { docura: ['doce', 'muito doce'] };
 const POUCO_DOCE = { docura: ['nada doce', 'pouco doce'] };
 const NADA_DOCE = { docura: ['nada doce'] };
@@ -15,6 +17,11 @@ const NAO_FRACA = { forca: ['médio', 'forte'] };
 const DIA_QUENTE = { quente: false, quer: ['refrescante'] };
 
 const sensacao = (nome, termos) => ({ termos, sim: { quer: [nome] }, nao: { evita: [nome] } });
+// "Um pouco de gin" ainda pede gin. "Menos gin" não pede nem recusa.
+const destilado = (nome, termos) => ({
+  termos: [...termos, ...termos.map((termo) => `pouco ${termo}`)],
+  sim: { leva: [nome] }, nao: { naoLeva: [nome] }, menos: {},
+});
 
 export const CONCEITOS = [
   { termos: ['doce', 'docinho', 'adocicado', 'doçura', 'açúcar'], sim: DOCE, nao: POUCO_DOCE, zero: NADA_DOCE },
@@ -52,10 +59,28 @@ export const CONCEITOS = [
   sensacao('herbal', ['herbal', 'ervas', 'manjericão']),
   sensacao('especiada', ['especiado', 'especiarias', 'canela', 'cravo']),
   sensacao('borbulhante', ['borbulhante', 'gás', 'bolhas', 'bolhinhas', 'espumante']),
+
+  destilado('uísque', ['uísque', 'whisky', 'whiskey', 'bourbon', 'scotch']),
+  destilado('gin', ['gin']),
+  destilado('rum', ['rum']),
+  destilado('vodka', ['vodka', 'vodca']),
+  destilado('tequila', ['tequila']),
+  destilado('mezcal', ['mezcal']),
+  destilado('cachaça', ['cachaça', 'pinga']),
+  destilado('conhaque', ['conhaque', 'cognac', 'brandy']),
+  destilado('calvados', ['calvados']),
+  destilado('pisco', ['pisco']),
+  destilado('grappa', ['grappa', 'grapa']),
 ];
 
+export const NEGACOES_DE_QUANTIDADE = [
+  'pouco', 'menos', 'nada muito', 'não muito', 'não tão', 'nem muito', 'nem tão', 'sem muito', 'não quero muito',
+  'quase sem', 'quase nada', 'quase zero',
+];
 export const NEGACOES = [
-  'sem', 'não', 'nada', 'nem', 'pouco', 'menos', 'nada muito', 'não muito', 'não tão', 'nem muito', 'nem tão',
-  'sem muito', 'não quero', 'não gosto', 'odeio', 'quase sem', 'quase nada', 'quase zero',
+  'sem', 'não', 'nada', 'nem', 'nunca', 'nunca bebo', 'não quero', 'não gosto', 'não gosto muito', 'não curto', 'não suporto',
+  'não bebo', 'não tomo', 'não posso', 'não posso beber', 'não posso tomar', 'não leva', 'não leve', 'não tem',
+  'não tenha', 'não pode ter', 'odeio', 'detesto', 'evito', 'evitar', 'exceto', 'tudo menos', 'qualquer menos',
+  'alérgico', 'alergia', 'intolerante', 'intolerância',
 ];
 export const NEGACOES_TOTAIS = ['sem', 'nada', 'zero', 'nenhum'];

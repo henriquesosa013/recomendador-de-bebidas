@@ -32,6 +32,12 @@ test('o código avisa o que falta', () => {
   assert.equal(avisarFalta(['sem ser cremosa']), ' Só um aviso: é cremosa.');
 });
 
+test('o aviso de destilado fica bem escrito', () => {
+  assert.equal(avisarFalta(['leva uísque', 'forte']), ' Só um aviso: não leva uísque e não é forte.');
+  assert.equal(avisarFalta(['leva uma dose de uísque']), ' Só um aviso: leva só um pouco de uísque.');
+  assert.equal(avisarFalta(['não leva gin']), ' Só um aviso: leva gin.');
+});
+
 test('o aviso de força fica bem escrito', () => {
   assert.equal(avisarFalta(['teor médio']), ' Só um aviso: não tem teor médio.');
   assert.equal(avisarFalta(['sem ser leve']), ' Só um aviso: é leve.');

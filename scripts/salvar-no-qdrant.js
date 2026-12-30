@@ -1,12 +1,8 @@
 // Coloca as bebidas e os vetores delas no Qdrant. Apaga e recria a coleção a cada execução.
-import { readFile } from 'node:fs/promises';
 import { COLECAO, explicarFalha, qdrant } from '../src/servicos/qdrant.js';
+import { lerJson, lerPreparos } from '../src/utils/dados.js';
 
 const TAMANHO_LOTE = 100;
-
-async function lerJson(nome) {
-  return JSON.parse(await readFile(new URL(`../data/processado/${nome}`, import.meta.url), 'utf8'));
-}
 
 // Deixa o vetor com tamanho 1, mantendo a direção.
 function normalizar(vetor) {
@@ -27,10 +23,7 @@ function juntarVetores({ perfil, descricao }) {
 const [bebidas, { modelo, dimensoes, itens }, preparos] = await Promise.all([
   lerJson('bebidas.json'),
   lerJson('embeddings.json'),
-  lerJson('preparos.json').catch((erro) => {
-    if (erro.code === 'ENOENT') return {}; // sem o arquivo, só as receitas fora do padrão ficam sem preparo
-    throw erro;
-  }),
+  lerPreparos(),
 ]);
 const vetoresPorId = new Map(itens.map(({ id, vetores }) => [id, vetores]));
 const pontos = bebidas.map((bebida) => {

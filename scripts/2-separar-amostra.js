@@ -1,6 +1,7 @@
 // Etapa 2: escolhe as bebidas da base e salva em data/processado/amostra.json.
 // Entram as listas abaixo, e o código completa com receitas variadas.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { lerPreparos } from '../src/utils/dados.js';
 import { calcularPerfil } from '../src/utils/perfil.js';
 import { traduzirPreparo } from '../src/utils/receita-pt.js';
 import { lerLinhasDoCsv, prepararReceitas } from '../src/utils/receitas.js';
@@ -53,12 +54,7 @@ const fixas = [...PRIMEIRAS, ...CLASSICOS].map((titulo) => {
 });
 
 // Só completa com bebidas que têm o preparo em português, pelas regras ou escrito à mão.
-const preparos = JSON.parse(
-  await readFile(new URL('preparos.json', PASTA), 'utf8').catch((erro) => {
-    if (erro.code === 'ENOENT') return '{}';
-    throw erro;
-  }),
-);
+const preparos = await lerPreparos();
 const comPreparo = candidatas.filter(({ receita }) => preparos[receita.id] ?? traduzirPreparo(receita.preparo));
 
 const escolhidas = completarSelecao(fixas, comPreparo, QUANTIDADE);

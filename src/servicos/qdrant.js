@@ -11,9 +11,10 @@ export const qdrant = new QdrantClient({ url: URL_QDRANT, timeout: TEMPO_LIMITE_
 
 // Tipo próprio para a API saber que o problema foi no Qdrant e responder 503.
 export class ErroQdrant extends Error {}
+const SEM_BEBIDAS = 'O Qdrant está sem as bebidas. Rode: npm run dados:qdrant';
 
 export function explicarFalha(erro) {
-  if (erro.status === 404) return new ErroQdrant('O Qdrant está sem as bebidas. Rode: npm run dados:qdrant', { cause: erro });
+  if (erro.status === 404) return new ErroQdrant(SEM_BEBIDAS, { cause: erro });
   if (erro.status) return new ErroQdrant(`O Qdrant recusou o pedido (HTTP ${erro.status})`, { cause: erro });
   return new ErroQdrant(`Não consegui falar com o Qdrant em ${URL_QDRANT}. Rode: docker compose up -d`, { cause: erro });
 }
@@ -32,6 +33,7 @@ export async function buscarParecidas(vetor, quantidade, ids) {
     .catch((erro) => {
       throw explicarFalha(erro);
     });
+  if (!ids && points.length === 0) throw new ErroQdrant(SEM_BEBIDAS);
   return points.map(({ score, payload: { modelo, ...bebida } }) => {
     // Vetores de modelos diferentes não podem ser comparados.
     if (modelo !== MODELO_EMBEDDING) {

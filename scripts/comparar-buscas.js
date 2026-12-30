@@ -2,10 +2,10 @@
 // Cada pedido tem um critério que diz se uma bebida serve. Ele usa o perfil do cadastro, como as
 // regras da busca. Então mede se a busca respeita o perfil, e não se o perfil está certo.
 // Lê o embeddings.json, e não o Qdrant, porque lá o perfil e a descrição já estão juntos.
-import { readFile } from 'node:fs/promises';
 import { carregarBebidas, ordenarBebidas } from '../src/servicos/busca.js';
 import { gerarEmbeddings } from '../src/servicos/ollama.js';
 import { similaridadeCosseno } from '../src/utils/cosseno.js';
+import { lerJson } from '../src/utils/dados.js';
 import { interpretarPedido } from '../src/utils/interpretar-pedido.js';
 
 const tem = (bebida, ...sensacoes) => sensacoes.every((s) => bebida.sensacoes.includes(s));
@@ -89,7 +89,7 @@ async function avaliar(nome, pedidos, bebidas) {
   for (const [busca, acertos] of Object.entries(placar)) console.log(`  ${busca.padEnd(17)} ${acertos}/${maximo}`);
 }
 
-const { itens } = JSON.parse(await readFile(new URL('../data/processado/embeddings.json', import.meta.url), 'utf8'));
+const { itens } = await lerJson('embeddings.json');
 const vetoresPorId = new Map(itens.map(({ id, vetores }) => [id, vetores]));
 const bebidas = (await carregarBebidas()).map((bebida) => ({ ...bebida, vetores: vetoresPorId.get(bebida.id) }));
 await avaliar('pedidos originais', PEDIDOS_ORIGINAIS, bebidas);

@@ -1,4 +1,4 @@
-// Nomes exatos para a receita. O cadastro de ingredientes agrupa por sabor (pisco e conhaque,
+// Nomes exatos para a receita. O cadastro de ingredientes agrupa por sabor (cognac e armagnac,
 // limão e suco de limão), o que serve para a busca, mas não para preparar o drink.
 // A primeira regra que casar com o nome original vence.
 export const NOMES_RECEITA = [

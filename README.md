@@ -6,7 +6,7 @@ Você descreve uma sensação, como "azedinho, bem gelado, com limão", e recebe
 
 ## Como funciona
 
-1. **Regras:** o código lê o pedido e separa as preferências: doçura, força, temperatura e sensações.
+1. **Regras:** o código lê o pedido e separa as preferências: doçura, força, temperatura, sensações e destilado.
 2. **Busca:** o pedido vira um vetor (`bge-m3`) e é comparado com os vetores de 1.433 bebidas no [Qdrant](https://qdrant.tech), um banco vetorial. A nota final soma essa semelhança com as preferências cumpridas.
 3. **Filtro de assunto:** pedidos que não são de bebida, como "quero uma pizza", recebem um aviso no lugar de drinks.
 4. **Explicação:** a LLM (`qwen2.5:3b`) escreve uma frase para cada drink, usando só os fatos recebidos.

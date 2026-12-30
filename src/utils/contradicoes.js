@@ -1,9 +1,8 @@
 // Confere se o texto da LLM contradiz o que o código já sabe: o que a bebida cumpre do pedido.
+import { raizDe } from './nomes-preferencias.js';
+
 // Até 3 palavras entre a negação e a sensação, sem passar por "e" nem por vírgula.
 const NEGACAO = String.raw`\b(?:não(?! só| apenas)|nem|pouco|nada|sem|falta)\s+(?:(?!e\s)[^\s,.;]+\s+){0,3}?`;
-
-// "Cremosa" e "cremoso" têm a mesma raiz. Sem o "teor", "teor alcoólico médio" também é achado.
-const raizDe = (nome) => nome.replace(/^teor /, '').replace(/[ao]$/, '');
 
 export function conferirContradicoes(motivo, { cumpre, falta, ingredientesPt }) {
   // Tira os ingredientes: "vermute doce" não diz que a bebida é doce.

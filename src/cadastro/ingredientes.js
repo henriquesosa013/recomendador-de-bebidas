@@ -200,7 +200,10 @@ const REGRAS = [
   regra(/genever/, 'gin', { alcool: 0.42 }),
   regra(/\brums?\b|\brhum\b/, 'rum', { alcool: 0.4 }),
   regra(/cachaca/, 'cachaça', { alcool: 0.4 }),
-  regra(/cognac|brandy|armagnac|calvados|pisco|grappa/, 'conhaque', { alcool: 0.4 }),
+  regra(/calvados/, 'calvados', { alcool: 0.4 }),
+  regra(/pisco/, 'pisco', { alcool: 0.4 }),
+  regra(/grappa/, 'grappa', { alcool: 0.4 }),
+  regra(/cognac|brandy|armagnac/, 'conhaque', { alcool: 0.4 }),
   regra(/liqueur|schnapps/, 'licor', { acucar: 2.5, alcool: 0.25 }),
 
   // Frutas inteiras: por último, para não capturar "lime juice" ou "cherry brandy"

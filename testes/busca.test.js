@@ -11,6 +11,8 @@ const quentao = criar('Quentão', 'doce', 'fraco', ['quente'], 0.8);
 const martini = criar('Martini', 'nada doce', 'forte', ['herbal'], 0.85);
 
 const ordenar = (bebida, pedido) => ordenarBebidas([bebida], interpretarPedido(pedido))[0];
+const titulosEmOrdem = (bebidas, pedido) =>
+  ordenarBebidas(bebidas, interpretarPedido(pedido)).map(({ titulo }) => titulo);
 
 test('a nota das regras é a fração cumprida', () => {
   assert.equal(ordenar(quentao, 'doce e forte').regras, 0.5);
@@ -21,15 +23,14 @@ test('guarda o que a bebida cumpre e o que falta', () => {
   const { cumpre, falta } = ordenar(quentao, 'doce e forte');
   assert.deepEqual([cumpre, falta], [['doce'], ['forte']]);
   assert.deepEqual(conferirPreferencias(martini, interpretarPedido('seco, gelado e sem café')), [
-    { nome: 'seca', cumpriu: true },
-    { nome: 'gelada', cumpriu: true },
-    { nome: 'sem ser café', cumpriu: true },
+    { nome: 'seca', cumpriu: true, grave: false },
+    { nome: 'gelada', cumpriu: true, grave: false },
+    { nome: 'sem ser café', cumpriu: true, grave: false },
   ]);
 });
 
 test('a regra supera uma pequena diferença de semelhança', () => {
-  const ordem = (pedido) =>
-    ordenarBebidas([quentao, martini], interpretarPedido(pedido)).map(({ titulo }) => titulo);
+  const ordem = (pedido) => titulosEmOrdem([quentao, martini], pedido);
   assert.deepEqual(ordem('me surpreenda'), ['Martini', 'Quentão']);
   assert.deepEqual(ordem('bebida quente'), ['Quentão', 'Martini']);
 });
@@ -38,8 +39,8 @@ test('quem cumpre tudo vence, e errar a força pesa mais do que errar um sabor',
   const certa = criar('Certa', 'doce', 'forte', ['refrescante'], 0.62);
   const acida = criar('Ácida', 'doce', 'forte', ['refrescante', 'ácida'], 0.66);
   const fraca = criar('Fraca', 'doce', 'fraco', ['refrescante'], 0.69);
-  const pedido = interpretarPedido('muito doce e refrescante, sem acidez e com bastante álcool');
-  assert.deepEqual(ordenarBebidas([fraca, acida, certa], pedido).map(({ titulo }) => titulo), ['Certa', 'Ácida', 'Fraca']);
+  const pedido = 'muito doce e refrescante, sem acidez e com bastante álcool';
+  assert.deepEqual(titulosEmOrdem([fraca, acida, certa], pedido), ['Certa', 'Ácida', 'Fraca']);
 });
 
 test('o nome da força diz o que foi pedido', () => {
@@ -107,4 +108,62 @@ test('Qdrant desligado, sem coleção ou vazio vira ErroQdrant', async (t) => {
 test('recusa vetores de outro modelo', async (t) => {
   simularServicos(t, [criarPonto(1, 0.7, quentao, 'outro')]);
   await assert.rejects(buscarBebidas(BASE, 'algo doce'), /modelo outro/);
+});
+
+const comReceita = (titulo, semelhanca, ...receita) => ({
+  ...criar(titulo, 'pouco doce', 'forte', [], semelhanca),
+  ingredientes: receita.map(([quantidade, nome]) => ({ quantidade, nome })),
+});
+const spritz = comReceita('Spritz', 0.7, ['3 cl', 'Rutte Dry Gin'], ['3 cl', 'Chardonnay (Chablis) white wine']);
+const paisley = comReceita('Paisley', 0.65, ['6 cl', 'Rutte Dry Gin'], ['0.5 cl', "Dewar's 12 Year Old Scotch whisky"]);
+const manhattan = comReceita('Manhattan', 0.55, ['6 cl', 'Bourbon whiskey']);
+const ordemDe = (pedido) => titulosEmOrdem([spritz, paisley, manhattan], pedido);
+
+test('quem pede um destilado recebe primeiro quem leva uma dose dele', () => {
+  assert.equal(ordemDe('um drink de whisky')[0], 'Manhattan'); // o Paisley só tem um toque
+  assert.equal(ordemDe('algo com gin')[0], 'Spritz');
+  const [, segunda] = ordenarBebidas([spritz, manhattan], interpretarPedido('com uísque'));
+  assert.deepEqual(segunda.falta, ['leva uísque']);
+});
+
+test('quem recusa um destilado não aceita nem um toque', () => {
+  assert.deepEqual(ordemDe('sem uísque'), ['Spritz', 'Paisley', 'Manhattan']);
+  assert.equal(ordemDe('não gosto de gin')[0], 'Manhattan');
+  assert.deepEqual(ordenar(paisley, 'sem uísque').falta, ['não leva uísque']);
+});
+
+test('dois destilados no pedido aceitam qualquer um', () => {
+  for (const bebida of [spritz, manhattan]) {
+    assert.deepEqual(ordenar(bebida, 'com gin ou whisky').falta, []);
+  }
+});
+
+test('destilado que faz parte do nome citado não vale para as outras opções', async (t) => {
+  simularServicos(t, PONTOS);
+  const base = [{ id: 1, titulo: 'Gin & Tonic' }];
+  assert.deepEqual((await buscarBebidas(base, 'um gin tônica')).preferencias.leva, []);
+  simularServicos(t, [criarPonto(1, 0.7, manhattan)]);
+  assert.deepEqual((await buscarBebidas(base, 'um gin tônica ou algo com whisky')).preferencias.leva, ['uísque']);
+});
+
+test('quem tem só um toque do destilado não recebe o aviso de que não leva', () => {
+  assert.deepEqual(ordenar(paisley, 'com uísque').falta, ['leva uma dose de uísque']);
+  assert.deepEqual(ordenar(spritz, 'com uísque').falta, ['leva uísque']);
+});
+
+test('a recusa vale para o destilado dentro de um licor', () => {
+  const coco = comReceita('Coco', 0.7, ['6 cl', 'Koko Kanu coconut rum']);
+  assert.deepEqual(ordenar(coco, 'sem rum').falta, ['não leva rum']);
+  const damasco = comReceita('Damasco', 0.7, ['3 cl', 'De Kuyper Apricot Brandy liqueur'], ['1 dash', 'Whiskey barrel aged bitters']);
+  assert.deepEqual(ordenar(damasco, 'sem conhaque nem uísque').falta, []);
+});
+
+test('pisco, calvados e grappa não são conhaque', () => {
+  const casos = { pisco: 'BarSol Mosto Verde Italia Pisco', calvados: 'Avallen Calvados', grappa: 'Bepi Tosolini Grappa di Moscato' };
+  for (const [nome, ingrediente] of Object.entries(casos)) {
+    const bebida = comReceita(nome, 0.7, ['6 cl', ingrediente]);
+    assert.deepEqual(ordenar(bebida, `com ${nome}`).falta, [], nome);
+    assert.deepEqual(ordenar(bebida, 'com conhaque').falta, ['leva conhaque'], nome);
+    assert.deepEqual(ordenar(bebida, 'sem conhaque').falta, [], nome);
+  }
 });

@@ -99,3 +99,52 @@ test('"leve toque" fala do sabor, não da força', () => {
   }
   assert.deepEqual(interpretarPedido('algo leve').forca, ['fraco']);
 });
+
+test('reconhece o destilado e a recusa dele', () => {
+  for (const texto of ['drink de whisky', 'com uísque', 'algo com bourbon']) {
+    assert.deepEqual(interpretarPedido(texto).leva, ['uísque'], texto);
+  }
+  assert.deepEqual(interpretarPedido('não gosto de cachaça').naoLeva, ['cachaça']);
+  const { leva, naoLeva } = interpretarPedido('com vodca e sem gin');
+  assert.deepEqual([leva, naoLeva], [['vodka'], ['gin']]);
+});
+
+const destiladosDe = (texto) => {
+  const { leva, naoLeva } = interpretarPedido(texto);
+  return [leva, naoLeva];
+};
+
+test('a recusa vale para a lista toda de destilados', () => {
+  for (const texto of ['sem gin ou vodka', 'sem gin e vodka', 'não gosto de gin, vodka', 'nem gin nem vodka']) {
+    assert.deepEqual(destiladosDe(texto), [[], ['gin', 'vodka']], texto);
+  }
+  assert.deepEqual(destiladosDe('sem gin, vodka ou rum'), [[], ['gin', 'vodka', 'rum']]);
+});
+
+test('a recusa para quando começa outro pedido', () => {
+  for (const texto of ['sem gin e com vodka', 'sem gin, um drink de vodka', 'sem gin, prefiro vodka', 'sem gin, mas com vodka', 'sem gin. Quero vodka']) {
+    assert.deepEqual(destiladosDe(texto), [['vodka'], ['gin']], texto);
+  }
+  assert.deepEqual(interpretarPedido('sem gin e doce').docura, DOCES);
+});
+
+test('entende outras formas de recusar', () => {
+  for (const inicio of [
+    'não bebo', 'não tomo', 'não curto', 'não suporto', 'não posso beber', 'não gosto muito de', 'nada de', 'nunca bebo',
+    'detesto', 'odeio', 'evitar', 'exceto', 'tudo menos', 'qualquer coisa menos', 'sou alérgico a', 'tenho alergia ao',
+    'algo que não leve', 'sem um pingo de',
+  ]) {
+    assert.deepEqual(destiladosDe(`${inicio} gin`), [[], ['gin']], inicio);
+  }
+  assert.deepEqual(interpretarPedido('detesto café').evita, ['café']);
+});
+
+test('pedir pouco de um destilado não é recusar', () => {
+  assert.deepEqual(destiladosDe('um pouco de gin'), [['gin'], []]);
+  for (const texto of ['não muito gin', 'menos gin', 'quase nada de gin']) assert.deepEqual(destiladosDe(texto), [[], []], texto);
+});
+
+test('"pingo" não é pinga e "rumo" não é rum', () => {
+  assert.deepEqual(destiladosDe('algo doce com um pingo de limão, rumo à praia'), [[], []]);
+  assert.deepEqual(destiladosDe('um drink com pinga'), [['cachaça'], []]);
+});

@@ -3,7 +3,7 @@
 // Escreva como o nome-bebida.js compara: minúsculas e sem acento.
 export const NOMES_COMUNS = new Set([
   // Ingredientes
-  'almond', 'brandy', 'gin', 'ginger', 'lemony', 'maca', 'mango', 'tonka',
+  'almond', 'brandy', 'calvados', 'pisco', 'grappa', 'gin', 'ginger', 'lemony', 'maca', 'mango', 'tonka',
   // Lugares e nacionalidades
   'alaska', 'bermuda', 'boston', 'brasil', 'french', 'irish', 'mexican', 'russian', 'toronto',
   // Clima, estilo e outras palavras

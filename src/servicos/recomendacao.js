@@ -1,6 +1,7 @@
 // RAG: a busca escolhe as bebidas e a LLM explica, usando só os dados recebidos.
 import { conferirContradicoes } from '../utils/contradicoes.js';
 import { conferirTexto } from '../utils/descricao.js';
+import { dizerFalta, falaDeDestilado } from '../utils/nomes-preferencias.js';
 import { montarReceita } from '../utils/receita-pt.js';
 import { ehSobreBebida } from './assunto.js';
 import { buscarBebidas } from './busca.js';
@@ -45,8 +46,10 @@ const EXEMPLOS = [
 
 function descreverFatos({ docura, forca, sensacoes, origens, ingredientesPt, cumpre }) {
   const comOrigem = (texto, nomes = []) => (nomes.length > 0 ? `${texto} (${nomes.join(', ')})` : texto);
+  // "Leva gin" não é sensação, e o gin já está nos ingredientes.
+  const destaques = cumpre.filter((nome) => !falaDeDestilado(nome));
   return [
-    `Destaque: ${(cumpre.length > 0 ? cumpre : sensacoes.slice(0, 2)).join(', ')}`,
+    `Destaque: ${(destaques.length > 0 ? destaques : sensacoes.slice(0, 2)).join(', ')}`,
     // Como no enriquecimento: "nada doce" fazia o modelo escrever "doce".
     `Doçura: ${docura === 'nada doce' ? 'seca, sem doçura' : comOrigem(docura, origens.doçura)}`,
     `Teor alcoólico: ${forca}`,
@@ -73,12 +76,7 @@ export function motivoPadrao({ docura, forca, sensacoes, ingredientesPt }) {
 // O que falta quem diz é o código: a LLM errava ou escondia. Ex.: "não é forte".
 export function avisarFalta(falta) {
   if (falta.length === 0) return '';
-  const partes = falta.map((nome) => {
-    const sensacao = nome.replace('sem ser ', '');
-    const verbo = ['café', 'chocolate', 'teor médio'].includes(sensacao) ? 'tem' : 'é';
-    return `${nome === sensacao ? 'não ' : ''}${verbo} ${sensacao}`;
-  });
-  return ` Só um aviso: ${partes.join(' e ')}.`;
+  return ` Só um aviso: ${falta.map(dizerFalta).join(' e ')}.`;
 }
 
 // Uma bebida por vez: com as três juntas, o modelo repetia a mesma frase.
