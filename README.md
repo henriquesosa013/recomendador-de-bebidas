@@ -16,33 +16,6 @@ Você descreve uma sensação, como "azedinho, bem gelado, com limão", e recebe
 
 O perfil de cada bebida (doçura, força e sensações) é calculado por código a partir dos ingredientes. A LLM só escreve texto: ela não escolhe os drinks nem define suas características.
 
-### Exigências e gostos
-
-O pedido tem dois tipos de preferência, e cada um é tratado em um lugar:
-
-| Tipo | Exemplos | Onde |
-| --- | --- | --- |
-| Exigência | "sem gin", "com vodka", "forte" | Filtro do Qdrant: quem não cumpre fica de fora |
-| Gosto | "doce", "gelado", "cremoso" | Nota: quem cumpre sobe na lista |
-
-- "Com vodka" pede pelo menos 2 cl. "Sem gin" recusa qualquer quantidade, até dentro de um licor.
-- Se faltarem bebidas, a busca se repete sem a força e depois sem o destilado pedido, e a resposta avisa o que faltou. A recusa nunca é retirada, mesmo que venham menos de três drinks.
-- Uma bebida citada pelo nome vem primeiro, mesmo fora do filtro. "Um negroni sem gin" traz o Negroni, com o aviso de que leva gin.
-
-### Por que 500 candidatas
-
-O Qdrant devolve as 500 bebidas mais parecidas que passam no filtro, e a nota reordena essas. Acertos no gabarito, com 20 pedidos:
-
-| Busca | Entre os 3 primeiros | Entre os 5 primeiros |
-| --- | --- | --- |
-| Antes: base inteira, sem filtro | 49 de 60 | 78 de 98 |
-| Filtro, 100 candidatas | 47 de 60 | 75 de 98 |
-| Filtro, 300 candidatas | 49 de 60 | 78 de 98 |
-| **Filtro, 500 candidatas** | **49 de 60** | **78 de 98** |
-| Filtro, 1.500 candidatas | 49 de 60 | 78 de 98 |
-
-Com 100, "algo muito doce e refrescante, sem acidez e com bastante álcool" perde as bebidas certas: 609 são fortes, e as que também cumprem os gostos não estão entre as 100 mais parecidas. Com 300 o gabarito não muda, mas o mesmo pedido escrito de outro jeito ainda falha. Com 500, os três primeiros foram os mesmos de antes também em 18 pedidos fora do gabarito.
-
 ## Como rodar
 
 Você precisa do Node.js 22.9 ou mais novo, do Ollama aberto e do Docker, que roda o Qdrant.
