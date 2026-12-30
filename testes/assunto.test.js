@@ -17,7 +17,7 @@ function simularServicos(t, { semelhanca, ehBebida }) {
       return Response.json({ embeddings: [[1, 0]] });
     }
     if (url.endsWith('/points/query')) {
-      const ponto = { id: negroni.id, score: semelhanca, payload: { ...negroni, modelo: 'bge-m3' } };
+      const ponto = { id: negroni.id, score: semelhanca, payload: { ...negroni, contem: [], doses: [], modelo: 'bge-m3' } };
       return Response.json({ result: { points: [ponto] } });
     }
     const perguntaAssunto = 'bebida' in JSON.parse(body).format.properties;

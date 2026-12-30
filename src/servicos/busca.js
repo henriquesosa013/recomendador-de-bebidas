@@ -1,6 +1,8 @@
-// Busca: junta a semelhança, que vem do Qdrant, com as regras tiradas do pedido.
+// Busca: o Qdrant filtra as exigências do pedido e devolve as mais parecidas; aqui os gostos dão a nota.
+import { isDeepStrictEqual } from 'node:util';
 import { lerJson } from '../utils/dados.js';
-import { calcularDestilados, contemDestilado } from '../utils/destilados.js';
+import { resumirDestilados } from '../utils/destilados.js';
+import { montarFiltro } from '../utils/filtro.js';
 import { interpretarPedido } from '../utils/interpretar-pedido.js';
 import { encontrarPeloNome } from '../utils/nome-bebida.js';
 import { nomeDose, nomeLeva, nomeNaoLeva, nomeSemSer } from '../utils/nomes-preferencias.js';
@@ -15,12 +17,12 @@ const PESO_REGRAS = 0.3;
 // não quer uma fraca, e quem pede uísque não quer gin.
 const DESCONTO_GRAVE = 0.1;
 
-// Com menos que isso, o destilado é só um toque: 0,5 cl de uísque não faz um drink de uísque.
-const MINIMO_DESTILADO_CL = 2;
+// Quantas bebidas o Qdrant devolve. A nota só reordena estas: quem fica de fora não aparece.
+// Com 100, as certas de "muito doce, sem acidez e com bastante álcool" ficavam de fora (tabela no README).
+const CANDIDATAS = 500;
 
-// Quantas bebidas o Qdrant devolve. As regras só reordenam estas: quem fica de fora não aparece.
-// Precisa cobrir a base toda: com 4 preferências, a única bebida certa pode ser a 1.000ª em semelhança.
-const CANDIDATAS = 1500;
+// Se faltar bebida, a busca abre mão de uma exigência por vez. A recusa ("sem gin") nunca sai.
+const ETAPAS = [{}, { semForca: true }, { semForca: true, semLeva: true }];
 
 // A lista serve para reconhecer nomes no pedido. Os dados da resposta vêm do Qdrant.
 export const carregarBebidas = () => lerJson('bebidas.json');
@@ -45,16 +47,16 @@ export function conferirPreferencias(bebida, { docura, forca, quente, quer, evit
   if (quente !== null) conferir(quente ? 'quente' : 'gelada', tem('quente') === quente);
   for (const sensacao of quer) conferir(sensacao, tem(sensacao));
   for (const sensacao of evita) conferir(nomeSemSer(sensacao), !tem(sensacao));
-  if (leva.length > 0) {
+  if (leva.length + naoLeva.length > 0) {
+    const { contem, doses } = resumirDestilados(bebida.ingredientes);
     // Quem cita dois aceita qualquer um: "com gin ou vodka".
     const nomes = [...new Set(leva)];
-    const doses = calcularDestilados(bebida.ingredientes);
-    const temDose = nomes.some((nome) => doses[nome] >= MINIMO_DESTILADO_CL);
+    const temDose = nomes.some((nome) => doses.includes(nome));
     // Com só um toque, o aviso não pode dizer que a bebida não leva.
-    const toques = temDose ? [] : nomes.filter((nome) => contemDestilado(bebida.ingredientes, nome));
-    conferir(toques.length > 0 ? nomeDose(toques) : nomeLeva(nomes), temDose, true);
+    const toques = temDose ? [] : nomes.filter((nome) => contem.includes(nome));
+    if (nomes.length > 0) conferir(toques.length > 0 ? nomeDose(toques) : nomeLeva(nomes), temDose, true);
+    for (const nome of new Set(naoLeva)) conferir(nomeNaoLeva(nome), !contem.includes(nome), true);
   }
-  for (const nome of new Set(naoLeva)) conferir(nomeNaoLeva(nome), !contemDestilado(bebida.ingredientes, nome), true);
   return conferencias;
 }
 
@@ -86,10 +88,25 @@ export function ordenarBebidas(candidatas, preferencias) {
     .sort((a, b) => b.nota - a.nota);
 }
 
+// Quem cumpre todas as exigências vem primeiro; as das etapas seguintes só completam a lista.
+async function buscarCandidatas(vetor, preferencias, quantidade, limite) {
+  const encontradas = new Map();
+  let filtroAnterior = null; // ainda não houve consulta
+  for (const etapa of ETAPAS) {
+    const filtro = montarFiltro(preferencias, etapa);
+    // Sem força no pedido, tirar a força não muda nada: não vale repetir a consulta.
+    if (isDeepStrictEqual(filtro, filtroAnterior)) continue;
+    filtroAnterior = filtro;
+    const novas = (await buscarParecidas(vetor, limite, filtro)).filter(({ id }) => !encontradas.has(id));
+    for (const bebida of ordenarBebidas(novas, preferencias)) encontradas.set(bebida.id, bebida);
+    if (encontradas.size >= quantidade) break;
+  }
+  return [...encontradas.values()];
+}
+
 export async function buscarBebidas(bebidas, pedido, quantidade = 5, limite = CANDIDATAS) {
   const preferencias = interpretarPedido(pedido);
   const [vetorPedido] = await gerarEmbeddings([pedido]);
-  const candidatas = await buscarParecidas(vetorPedido, limite);
 
   // Quem cita o nome quer aquela bebida: ela vem primeiro, e o resto segue a ordem normal.
   const citadas = encontrarPeloNome(pedido, bebidas);
@@ -98,20 +115,21 @@ export async function buscarBebidas(bebidas, pedido, quantidade = 5, limite = CA
   const doNome = citadas.flatMap(({ titulo }) => interpretarPedido(titulo).leva);
   preferencias.leva = preferencias.leva.filter((nome) => !doNome.includes(nome));
 
-  const idsCandidatas = new Set(candidatas.map(({ id }) => id));
-  const idsFaltando = [...idsCitados].filter((id) => !idsCandidatas.has(id));
-  const citadasDeFora =
-    idsFaltando.length > 0 ? await buscarParecidas(vetorPedido, idsFaltando.length, idsFaltando) : [];
-
-  const ordenadas = ordenarBebidas([...candidatas, ...citadasDeFora], preferencias);
+  const [[maisParecida], candidatas, encontradasPeloNome] = await Promise.all([
+    // Sem filtro: o corte do assunto.js foi medido assim.
+    buscarParecidas(vetorPedido, 1),
+    buscarCandidatas(vetorPedido, preferencias, quantidade, limite),
+    // A citada vem pelo id, então aparece mesmo se não passar no filtro.
+    idsCitados.size > 0 ? buscarParecidas(vetorPedido, idsCitados.size, { must: [{ has_id: [...idsCitados] }] }) : [],
+  ]);
   const resultados = [
-    ...ordenadas.filter(({ id }) => idsCitados.has(id)),
-    ...ordenadas.filter(({ id }) => !idsCitados.has(id)),
+    ...ordenarBebidas(encontradasPeloNome, preferencias),
+    ...candidatas.filter(({ id }) => !idsCitados.has(id)),
   ].slice(0, quantidade);
   return {
     preferencias,
     resultados,
     citouNome: idsCitados.size > 0,
-    maiorSemelhanca: candidatas[0].semelhanca,
+    maiorSemelhanca: maisParecida.semelhanca,
   };
 }

@@ -3,6 +3,9 @@ import { CONCEITOS } from '../cadastro/expressoes.js';
 import { buscarNoCadastro } from '../cadastro/ingredientes.js';
 import { converterParaCl } from './perfil.js';
 
+// Com menos que isso, o destilado é só um toque: 0,5 cl de uísque não faz um drink de uísque.
+const MINIMO_DESTILADO_CL = 2;
+
 // Os mesmos que o pedido reconhece: para incluir outro, basta o expressoes.js.
 const DESTILADOS = CONCEITOS.flatMap(({ sim }) => sim?.leva ?? []);
 
@@ -37,4 +40,14 @@ export function calcularDestilados(ingredientes) {
     if (destilado) total[destilado] = (total[destilado] ?? 0) + converterParaCl(quantidade);
   }
   return total;
+}
+
+// "contem" tem todos os destilados, até um toque. "doses" tem só os que passam do mínimo.
+// É a mesma regra para o filtro do Qdrant e para o aviso do que faltou.
+export function resumirDestilados(ingredientes) {
+  const total = calcularDestilados(ingredientes);
+  return {
+    contem: DESTILADOS.filter((destilado) => contemDestilado(ingredientes, destilado)),
+    doses: DESTILADOS.filter((destilado) => total[destilado] >= MINIMO_DESTILADO_CL),
+  };
 }

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buscarBebidas, conferirPreferencias, ordenarBebidas } from '../src/servicos/busca.js';
 import { ErroQdrant } from '../src/servicos/qdrant.js';
+import { resumirDestilados } from '../src/utils/destilados.js';
 import { interpretarPedido } from '../src/utils/interpretar-pedido.js';
 
 const criar = (titulo, docura, forca, sensacoes, semelhanca) => ({
@@ -65,13 +66,19 @@ function simularServicos(t, pontos) {
     if (url.endsWith('/api/embed')) return Response.json({ embeddings: [[1, 0]] });
     const consulta = JSON.parse(body);
     consultas.push(consulta);
-    const ids = consulta.filter?.must[0].has_id;
-    const points = pontos.filter(({ id }) => !ids || ids.includes(id)).slice(0, consulta.limit);
+    const { must = [], must_not = [] } = consulta.filter ?? {};
+    const cumpre = ({ id, payload }) => ({ has_id, key, match }) =>
+      has_id ? has_id.includes(id) : [payload[key]].flat().some((valor) => match.any.includes(valor));
+    const points = pontos
+      .filter((ponto) => must.every(cumpre(ponto)) && !must_not.some(cumpre(ponto)))
+      .slice(0, consulta.limit);
     return Response.json({ result: { points } });
   });
   return consultas;
 }
-const criarPonto = (id, score, bebida, modelo = 'bge-m3') => ({ id, score, payload: { ...bebida, id, modelo } });
+const criarPonto = (id, score, bebida, modelo = 'bge-m3') => ({
+  id, score, payload: { ...bebida, ...resumirDestilados(bebida.ingredientes ?? []), id, modelo },
+});
 const BASE = [{ id: 1, titulo: 'Quentão' }, { id: 2, titulo: 'Martini' }];
 const PONTOS = [criarPonto(1, 0.7, quentao), criarPonto(2, 0.3, martini)];
 
@@ -81,14 +88,14 @@ test('bebida citada pelo nome aparece mesmo fora das candidatas', async (t) => {
   assert.deepEqual(resultados.map(({ titulo }) => titulo), ['Martini', 'Quentão']);
   assert.equal(resultados[0].semelhanca, 0.3);
   assert.equal(citouNome, true);
-  assert.equal(maiorSemelhanca, 0.7); // a da primeira candidata, não a da citada
-  assert.equal(consultas.length, 2);
+  assert.equal(maiorSemelhanca, 0.7); // a mais parecida de todas, não a da citada
+  assert.equal(consultas.length, 3); // a mais parecida, as candidatas e a citada
 });
 
-test('sem nome de fora das candidatas, faz uma consulta só', async (t) => {
+test('sem exigência nem nome, não repete a consulta das candidatas', async (t) => {
   const consultas = simularServicos(t, PONTOS);
-  await buscarBebidas(BASE, 'quero um quentão', 5, 1);
-  assert.equal(consultas.length, 1);
+  await buscarBebidas(BASE, 'algo doce');
+  assert.deepEqual(consultas.map(({ limit }) => limit), [1, 500]);
 });
 
 test('Qdrant desligado, sem coleção ou vazio vira ErroQdrant', async (t) => {
@@ -166,4 +173,45 @@ test('pisco, calvados e grappa não são conhaque', () => {
     assert.deepEqual(ordenar(bebida, 'com conhaque').falta, ['leva conhaque'], nome);
     assert.deepEqual(ordenar(bebida, 'sem conhaque').falta, [], nome);
   }
+});
+
+// Busca com o Qdrant falso, que aplica o filtro de verdade.
+const comForca = (bebida, forca) => ({ ...bebida, forca });
+const vodkaLeve = comForca(comReceita('Vodka Leve', 0, ['5 cl', 'Ketel One vodka']), 'fraco');
+const ESTANTE = [
+  criarPonto(1, 0.8, spritz), criarPonto(2, 0.7, paisley), criarPonto(3, 0.6, manhattan), criarPonto(4, 0.5, vodkaLeve),
+];
+const buscarNaEstante = async (t, pedido, quantidade, base = []) => {
+  const consultas = simularServicos(t, ESTANTE);
+  const { resultados, maiorSemelhanca } = await buscarBebidas(base, pedido, quantidade);
+  return { titulos: resultados.map(({ titulo }) => titulo), resultados, maiorSemelhanca, consultas };
+};
+
+test('com bebidas suficientes, só entram as que cumprem as exigências', async (t) => {
+  const { titulos, maiorSemelhanca } = await buscarNaEstante(t, 'com uísque', 1);
+  assert.deepEqual(titulos, ['Manhattan']);
+  assert.equal(maiorSemelhanca, 0.8); // vem da busca sem filtro
+});
+
+test('com poucos resultados, tira primeiro a força e depois o destilado', async (t) => {
+  const { titulos, resultados, consultas } = await buscarNaEstante(t, 'vodka forte', 3);
+  assert.deepEqual(titulos, ['Vodka Leve', 'Spritz', 'Paisley']);
+  assert.deepEqual(resultados.map(({ falta }) => falta), [['forte'], ['leva vodka'], ['leva vodka']]);
+  assert.equal(consultas.length, 4); // a mais parecida e as três etapas
+});
+
+test('a recusa nunca sai: melhor devolver menos bebidas', async (t) => {
+  const { titulos } = await buscarNaEstante(t, 'uísque leve, sem gin', 4);
+  assert.deepEqual(titulos, ['Manhattan', 'Vodka Leve']);
+});
+
+test('bebida citada pelo nome vem primeiro mesmo fora do filtro, com o aviso', async (t) => {
+  const { titulos, resultados } = await buscarNaEstante(t, 'um spritz sem gin', 2, [{ id: 1, titulo: 'Spritz' }]);
+  assert.deepEqual(titulos, ['Spritz', 'Manhattan']);
+  assert.deepEqual(resultados[0].falta, ['não leva gin']);
+});
+
+test('recusa dados antigos, sem os campos do filtro', async (t) => {
+  simularServicos(t, [{ id: 1, score: 0.7, payload: { ...quentao, id: 1, modelo: 'bge-m3' } }]);
+  await assert.rejects(buscarBebidas(BASE, 'sem gin'), /dados:qdrant/);
 });

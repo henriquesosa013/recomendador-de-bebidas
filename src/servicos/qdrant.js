@@ -19,26 +19,36 @@ export function explicarFalha(erro) {
   return new ErroQdrant(`Não consegui falar com o Qdrant em ${URL_QDRANT}. Rode: docker compose up -d`, { cause: erro });
 }
 
+// Lança erro se o Qdrant não responder ou estiver sem as bebidas.
+export async function conferirQdrant() {
+  const { count } = await qdrant.count(COLECAO).catch((erro) => {
+    throw explicarFalha(erro);
+  });
+  if (count === 0) throw new ErroQdrant(SEM_BEBIDAS);
+}
+
 // Devolve as bebidas mais parecidas com o vetor, da maior semelhança para a menor.
-// Com "ids", procura só entre essas bebidas.
+// Com "filtro", procura só entre as que cumprem.
 // O vetor precisa ter tamanho 1 (o Ollama já entrega assim), senão a nota não é a semelhança.
-export async function buscarParecidas(vetor, quantidade, ids) {
+export async function buscarParecidas(vetor, quantidade, filtro) {
   const { points } = await qdrant
     .query(COLECAO, {
       query: vetor,
       limit: quantidade,
       with_payload: true,
-      ...(ids && { filter: { must: [{ has_id: ids }] } }),
+      filter: filtro,
     })
     .catch((erro) => {
       throw explicarFalha(erro);
     });
-  if (!ids && points.length === 0) throw new ErroQdrant(SEM_BEBIDAS);
+  if (!filtro && points.length === 0) throw new ErroQdrant(SEM_BEBIDAS);
   return points.map(({ score, payload: { modelo, ...bebida } }) => {
     // Vetores de modelos diferentes não podem ser comparados.
     if (modelo !== MODELO_EMBEDDING) {
       throw new Error(`Os vetores são do modelo ${modelo}. Rode: npm run dados:embeddings e npm run dados:qdrant`);
     }
+    // Sem estes campos, o filtro de "sem gin" deixaria passar tudo.
+    if (!bebida.contem || !bebida.doses) throw new ErroQdrant('Os dados do Qdrant são antigos. Rode: npm run dados:qdrant');
     return { ...bebida, semelhanca: score };
   });
 }

@@ -14,7 +14,7 @@ before(async () => {
     if (pedido === 'bug') throw new Error('detalhe interno');
     return { pedido, recomendacoes: [] };
   };
-  servidor = criarApp(recomendarFalso).listen(0, '127.0.0.1');
+  servidor = criarApp(recomendarFalso, { limitePorMinuto: 100 }).listen(0, '127.0.0.1');
   await new Promise((pronto) => servidor.once('listening', pronto));
   url = `http://127.0.0.1:${servidor.address().port}`;
 });

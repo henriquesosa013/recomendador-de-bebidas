@@ -1,4 +1,30 @@
 services:
+  app:
+    build: .
+    init: true # repassa o sinal de parar, senão o "down" espera 10 segundos
+    ports:
+      - "127.0.0.1:${PORTA:-3000}:3000"
+    environment:
+      HOST: 0.0.0.0 # dentro do contêiner; no computador, a porta acima só abre para ele mesmo
+      PORTA: 3000
+      QDRANT_URL: http://qdrant:6333
+      # O Ollama roda fora do Docker, para usar a placa de vídeo.
+      OLLAMA_URL: http://host.docker.internal:11434
+      MODELO_CHAT: ${MODELO_CHAT:-qwen2.5:3b}
+      MODELO_EMBEDDING: ${MODELO_EMBEDDING:-bge-m3}
+      LIMITE_POR_MINUTO: ${LIMITE_POR_MINUTO:-10}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/processado:/app/data/processado:ro
+    depends_on:
+      - qdrant
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+
   qdrant:
     image: qdrant/qdrant
     ports:

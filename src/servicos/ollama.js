@@ -65,6 +65,18 @@ export async function gerarEmbeddings(textos) {
   return embeddings;
 }
 
+// Lança erro se o Ollama não responder ou se faltar algum modelo. Não carrega nada na memória.
+export async function conferirOllama() {
+  const resposta = await fetch(`${URL_OLLAMA}/api/tags`, { signal: AbortSignal.timeout(5000) });
+  if (!resposta.ok) throw new ErroOllama(`Ollama respondeu HTTP ${resposta.status}`);
+  const instalados = (await resposta.json()).models.map(({ name }) => name);
+  for (const modelo of [MODELO_CHAT, MODELO_EMBEDDING]) {
+    if (!instalados.includes(modelo) && !instalados.includes(`${modelo}:latest`)) {
+      throw new ErroOllama(`Falta o modelo ${modelo}. Rode: ollama pull ${modelo}`);
+    }
+  }
+}
+
 // Carrega os dois modelos na memória, para o primeiro pedido não esperar por isso.
 export async function aquecerModelos() {
   await gerarEmbeddings(['aquecer']);

@@ -1,8 +1,11 @@
 // Coloca as bebidas e os vetores delas no Qdrant. Apaga e recria a coleção a cada execução.
 import { COLECAO, explicarFalha, qdrant } from '../src/servicos/qdrant.js';
 import { lerJson, lerPreparos } from '../src/utils/dados.js';
+import { resumirDestilados } from '../src/utils/destilados.js';
 
 const TAMANHO_LOTE = 100;
+// Os campos usados no filtro da busca. O índice evita ler bebida por bebida.
+const CAMPOS_DO_FILTRO = ['forca', 'contem', 'doses'];
 
 // Deixa o vetor com tamanho 1, mantendo a direção.
 function normalizar(vetor) {
@@ -30,7 +33,7 @@ const pontos = bebidas.map((bebida) => {
   const vetores = vetoresPorId.get(bebida.id);
   if (!vetores) throw new Error(`${bebida.titulo} está sem vetor. Rode: npm run dados:embeddings`);
   // O modelo vai junto para a busca recusar vetores de outro modelo.
-  const payload = { ...bebida, preparoPt: preparos[bebida.id], modelo };
+  const payload = { ...bebida, ...resumirDestilados(bebida.ingredientes), preparoPt: preparos[bebida.id], modelo };
   return { id: bebida.id, vector: juntarVetores(vetores), payload };
 });
 
@@ -40,6 +43,9 @@ await qdrant.getCollections().catch((erro) => {
 
 await qdrant.deleteCollection(COLECAO);
 await qdrant.createCollection(COLECAO, { vectors: { size: dimensoes, distance: 'Dot' } });
+for (const campo of CAMPOS_DO_FILTRO) {
+  await qdrant.createPayloadIndex(COLECAO, { field_name: campo, field_schema: 'keyword', wait: true });
+}
 
 for (let inicio = 0; inicio < pontos.length; inicio += TAMANHO_LOTE) {
   const lote = pontos.slice(inicio, inicio + TAMANHO_LOTE);
