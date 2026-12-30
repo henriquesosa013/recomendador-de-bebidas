@@ -22,6 +22,17 @@ test('o nome mais completo vence', () => {
   assert.deepEqual(achar('mojito ou negroni').sort(), ['Mojito Cocktail', 'Negroni Cocktail']);
 });
 
+test('nome que é palavra comum não conta como citação', () => {
+  const base = [...bebidas, { id: 90, titulo: 'Maçã Cocktail' }, { id: 91, titulo: 'Gin Cocktail' }];
+  assert.deepEqual(encontrarPeloNome('algo com gin e sabor de maçã', base), []);
+  assert.deepEqual(encontrarPeloNome('gin tônica', base).map(({ titulo }) => titulo), ['Gin & Tonic']);
+});
+
+test('o apelido vence outra bebida de mesmo nome', () => {
+  const base = [{ id: 90, titulo: 'Margarita (no added sugar)' }, ...bebidas];
+  assert.deepEqual(encontrarPeloNome('margarita', base).map(({ titulo }) => titulo), ["Margarita on-the-rocks (Difford's recipe)"]);
+});
+
 test('pedido por sensação não cita bebida', () => {
   for (const pedido of ['algo doce e forte', 'refrescante com hortelã', 'drink pra um dia quente', 'gin com limão']) {
     assert.deepEqual(achar(pedido), []);

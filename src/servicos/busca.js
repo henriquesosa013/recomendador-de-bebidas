@@ -5,12 +5,16 @@ import { encontrarPeloNome } from '../utils/nome-bebida.js';
 import { gerarEmbeddings } from './ollama.js';
 import { buscarParecidas, ErroQdrant } from './qdrant.js';
 
-// As notas de semelhança ficam próximas (0.50 a 0.70), então 0.2 já faz a regra
-// decidir quando ela existe, e o embedding ordena quem empatou.
-const PESO_REGRAS = 0.2;
+// As notas de semelhança ficam próximas (0.50 a 0.70), então 0.3 faz a regra decidir
+// quando ela existe, mesmo valendo só 1 de 4 preferências, e o embedding ordena quem empatou.
+const PESO_REGRAS = 0.3;
+
+// Errar a força incomoda mais do que errar um sabor: quem pede bastante álcool não quer uma fraca.
+const DESCONTO_FORCA = 0.1;
 
 // Quantas bebidas o Qdrant devolve. As regras só reordenam estas: quem fica de fora não aparece.
-const CANDIDATAS = 296;
+// Precisa cobrir a base toda: com 4 preferências, a única bebida certa pode ser a 1.000ª em semelhança.
+const CANDIDATAS = 1500;
 
 // A lista serve para reconhecer nomes no pedido. Os dados da resposta vêm do Qdrant.
 export async function carregarBebidas() {
@@ -55,10 +59,11 @@ export function ordenarBebidas(candidatas, preferencias) {
     .map((bebida) => {
       const conferencias = conferirPreferencias(bebida, preferencias);
       const regras = calcularNotaRegras(conferencias);
+      const erraForca = preferencias.forca !== null && !preferencias.forca.includes(bebida.forca);
       return {
         ...bebida,
         regras,
-        nota: bebida.semelhanca + PESO_REGRAS * regras,
+        nota: bebida.semelhanca + PESO_REGRAS * regras - (erraForca ? DESCONTO_FORCA : 0),
         cumpre: listarNomes(conferencias, true),
         falta: listarNomes(conferencias, false),
       };

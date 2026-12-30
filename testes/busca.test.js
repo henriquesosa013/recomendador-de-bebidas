@@ -34,6 +34,14 @@ test('a regra supera uma pequena diferença de semelhança', () => {
   assert.deepEqual(ordem('bebida quente'), ['Quentão', 'Martini']);
 });
 
+test('quem cumpre tudo vence, e errar a força pesa mais do que errar um sabor', () => {
+  const certa = criar('Certa', 'doce', 'forte', ['refrescante'], 0.62);
+  const acida = criar('Ácida', 'doce', 'forte', ['refrescante', 'ácida'], 0.66);
+  const fraca = criar('Fraca', 'doce', 'fraco', ['refrescante'], 0.69);
+  const pedido = interpretarPedido('muito doce e refrescante, sem acidez e com bastante álcool');
+  assert.deepEqual(ordenarBebidas([fraca, acida, certa], pedido).map(({ titulo }) => titulo), ['Certa', 'Ácida', 'Fraca']);
+});
+
 test('o nome da força diz o que foi pedido', () => {
   const nomes = (forca, pedido) => {
     const { cumpre, falta } = ordenar(criar('Teste', 'doce', forca, [], 1), pedido);

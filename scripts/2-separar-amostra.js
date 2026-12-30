@@ -1,11 +1,12 @@
 // Etapa 2: escolhe as bebidas da base e salva em data/processado/amostra.json.
 // Entram as listas abaixo, e o código completa com receitas variadas.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { calcularPerfil } from '../src/utils/perfil.js';
+import { traduzirPreparo } from '../src/utils/receita-pt.js';
 import { lerLinhasDoCsv, prepararReceitas } from '../src/utils/receitas.js';
 import { completarSelecao, motivoDeExclusao } from '../src/utils/selecao.js';
 
-const QUANTIDADE = 300;
+const QUANTIDADE = 1450;
 const PASTA = new URL('../data/processado/', import.meta.url);
 
 // As 20 primeiras bebidas do projeto: o comparar-buscas.js depende delas.
@@ -51,7 +52,16 @@ const fixas = [...PRIMEIRAS, ...CLASSICOS].map((titulo) => {
   return encontrada;
 });
 
-const escolhidas = completarSelecao(fixas, candidatas, QUANTIDADE);
+// Só completa com bebidas que têm o preparo em português, pelas regras ou escrito à mão.
+const preparos = JSON.parse(
+  await readFile(new URL('preparos.json', PASTA), 'utf8').catch((erro) => {
+    if (erro.code === 'ENOENT') return '{}';
+    throw erro;
+  }),
+);
+const comPreparo = candidatas.filter(({ receita }) => preparos[receita.id] ?? traduzirPreparo(receita.preparo));
+
+const escolhidas = completarSelecao(fixas, comPreparo, QUANTIDADE);
 await mkdir(PASTA, { recursive: true });
 await writeFile(new URL('amostra.json', PASTA), JSON.stringify(escolhidas.map(({ receita }) => receita), null, 2));
 
@@ -64,7 +74,7 @@ function mostrarContagem(nome, valoresDe) {
   console.log(`${nome}: ${ordenada.map(([valor, total]) => `${valor} ${total}`).join(', ')}`);
 }
 
-console.log(`${candidatas.length} receitas servem. Ficaram de fora:`, excluidas);
+console.log(`${candidatas.length} receitas servem, ${comPreparo.length} com preparo em português. Ficaram de fora:`, excluidas);
 console.log(`${escolhidas.length} salvas em data/processado/amostra.json (${fixas.length} fixas)\n`);
 mostrarContagem('Doçura', (perfil) => perfil.docura);
 mostrarContagem('Força', (perfil) => perfil.forca);

@@ -1,5 +1,6 @@
 // Acha bebidas citadas pelo nome: "quero uma caipirinha" → Caipirinha.
 import { APELIDOS } from '../cadastro/apelidos.js';
+import { NOMES_COMUNS } from '../cadastro/nomes-comuns.js';
 import { tituloBase } from './selecao.js';
 
 // "Gin & Tonic" e "gin tonic" ficam iguais: sem acento, pontuação nem maiúsculas.
@@ -13,9 +14,12 @@ function normalizar(texto) {
 }
 
 export function encontrarPeloNome(pedido, bebidas) {
+  // Os apelidos vêm antes: em nomes iguais, "margarita" é a clássica, e não a versão sem açúcar.
   const nomes = [
-    ...bebidas.map((bebida) => [normalizar(tituloBase(bebida.titulo)), bebida]),
     ...Object.entries(APELIDOS).map(([apelido, titulo]) => [apelido, bebidas.find((b) => b.titulo === titulo)]),
+    ...bebidas
+      .map((bebida) => [normalizar(tituloBase(bebida.titulo)), bebida])
+      .filter(([nome]) => !NOMES_COMUNS.has(nome)),
   ];
   // Do maior para o menor: "royal mojito" vence "mojito".
   nomes.sort(([a], [b]) => b.length - a.length);
