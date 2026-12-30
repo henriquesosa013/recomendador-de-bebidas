@@ -2,6 +2,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { criarApp } from '../src/app.js';
 import { ErroOllama } from '../src/servicos/ollama.js';
+import { ErroQdrant } from '../src/servicos/qdrant.js';
 
 let servidor;
 let url;
@@ -9,6 +10,7 @@ let url;
 before(async () => {
   const recomendarFalso = async (pedido) => {
     if (pedido === 'ollama fora') throw new ErroOllama('fora do ar');
+    if (pedido === 'qdrant fora') throw new ErroQdrant('fora do ar');
     if (pedido === 'bug') throw new Error('detalhe interno');
     return { pedido, recomendacoes: [] };
   };
@@ -37,9 +39,12 @@ test('rejeita pedidos inválidos com 400', async () => {
   }
 });
 
-test('responde 503 sem Ollama e 500 sem vazar detalhes', async (t) => {
+test('responde 503 sem Ollama ou Qdrant e 500 sem vazar detalhes', async (t) => {
   t.mock.method(console, 'error', () => {});
   assert.equal((await enviar({ pedido: 'ollama fora' })).status, 503);
+  const semQdrant = await enviar({ pedido: 'qdrant fora' });
+  assert.equal(semQdrant.status, 503);
+  assert.match((await semQdrant.json()).erro, /Qdrant/);
   const erro = await enviar({ pedido: 'bug' });
   assert.equal(erro.status, 500);
   assert.ok(!(await erro.text()).includes('detalhe interno'));

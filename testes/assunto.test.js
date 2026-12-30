@@ -6,16 +6,19 @@ import { recomendar } from '../src/servicos/recomendacao.js';
 const negroni = {
   id: 1, titulo: 'Negroni Cocktail', docura: 'doce', forca: 'forte', sensacoes: ['amarga', 'forte'],
   origens: { doçura: [], amarga: ['aperitivo amargo'], forte: ['gin'] }, ingredientesPt: ['gin', 'aperitivo amargo'], ingredientes: [], preparo: '',
-  vetores: { perfil: [1, 0], descricao: [1, 0] },
 };
 const MOTIVO = 'O gin chega forte e o aperitivo amargo deixa um final marcante.';
 
-// Ollama falso: o pedido tem a semelhança escolhida, e a LLM responde à pergunta com "ehBebida".
-function simularOllama(t, { semelhanca, ehBebida }) {
+// Ollama e Qdrant falsos: o pedido tem a semelhança escolhida, e a LLM responde à pergunta com "ehBebida".
+function simularServicos(t, { semelhanca, ehBebida }) {
   const chamadas = { assunto: 0, motivo: 0 };
   t.mock.method(globalThis, 'fetch', async (url, { body }) => {
     if (url.endsWith('/api/embed')) {
-      return Response.json({ embeddings: [[semelhanca, Math.sqrt(1 - semelhanca ** 2)]] });
+      return Response.json({ embeddings: [[1, 0]] });
+    }
+    if (url.endsWith('/points/query')) {
+      const ponto = { id: negroni.id, score: semelhanca, payload: { ...negroni, modelo: 'bge-m3' } };
+      return Response.json({ result: { points: [ponto] } });
     }
     const perguntaAssunto = 'bebida' in JSON.parse(body).format.properties;
     chamadas[perguntaAssunto ? 'assunto' : 'motivo']++;
@@ -26,7 +29,7 @@ function simularOllama(t, { semelhanca, ehBebida }) {
 }
 
 test('abaixo do corte devolve aviso sem chamar a LLM', async (t) => {
-  const chamadas = simularOllama(t, { semelhanca: CORTE_SEMELHANCA - 0.01, ehBebida: true });
+  const chamadas = simularServicos(t, { semelhanca: CORTE_SEMELHANCA - 0.01, ehBebida: true });
   const resposta = await recomendar([negroni], 'trocar o pneu');
   assert.deepEqual(resposta.recomendacoes, []);
   assert.match(resposta.aviso, /Não encontrei/);
@@ -34,20 +37,20 @@ test('abaixo do corte devolve aviso sem chamar a LLM', async (t) => {
 });
 
 test('acima do corte a LLM decide se é sobre bebida', async (t) => {
-  const chamadas = simularOllama(t, { semelhanca: 0.49, ehBebida: false });
+  const chamadas = simularServicos(t, { semelhanca: 0.49, ehBebida: false });
   assert.deepEqual((await recomendar([negroni], 'quero uma pizza')).recomendacoes, []);
   assert.deepEqual(chamadas, { assunto: 1, motivo: 0 });
 });
 
 test('pedido válido recebe recomendação', async (t) => {
-  simularOllama(t, { semelhanca: 0.6, ehBebida: true });
+  simularServicos(t, { semelhanca: 0.6, ehBebida: true });
   const resposta = await recomendar([negroni], 'me surpreenda');
   assert.equal(resposta.aviso, undefined);
   assert.equal(resposta.recomendacoes[0].motivo, MOTIVO);
 });
 
 test('bebida citada pelo nome não passa pelo corte nem pela pergunta', async (t) => {
-  const chamadas = simularOllama(t, { semelhanca: 0.1, ehBebida: false });
+  const chamadas = simularServicos(t, { semelhanca: 0.1, ehBebida: false });
   assert.equal((await recomendar([negroni], 'me vê um negroni')).recomendacoes.length, 1);
   assert.equal(chamadas.assunto, 0);
 });

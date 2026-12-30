@@ -15,11 +15,11 @@
     "dados:enriquecer": "node scripts/3-enriquecer.js",
     "dados:embeddings": "node scripts/4-gerar-embeddings.js",
     "dados:qdrant": "node --env-file-if-exists=.env scripts/salvar-no-qdrant.js",
-    "buscar": "node scripts/5-buscar.js",
+    "buscar": "node --env-file-if-exists=.env scripts/5-buscar.js",
     "comparar": "node scripts/comparar-buscas.js",
-    "calibrar": "node scripts/calibrar-corte.js",
+    "calibrar": "node --env-file-if-exists=.env scripts/calibrar-corte.js",
     "gabarito:lista": "node scripts/listar-bebidas.js",
-    "avaliar:busca": "node scripts/avaliar-busca.js",
+    "avaliar:busca": "node --env-file-if-exists=.env scripts/avaliar-busca.js",
     "test": "node --test \"testes/**/*.test.js\""
   },
   "dependencies": {

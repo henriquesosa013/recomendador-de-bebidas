@@ -1,9 +1,7 @@
 // Coloca as bebidas e os vetores delas no Qdrant. Apaga e recria a coleção a cada execução.
 import { readFile } from 'node:fs/promises';
-import { QdrantClient } from '@qdrant/js-client-rest';
+import { COLECAO, explicarFalha, qdrant } from '../src/servicos/qdrant.js';
 
-const URL_QDRANT = process.env.QDRANT_URL ?? 'http://localhost:6333';
-const COLECAO = 'bebidas';
 const TAMANHO_LOTE = 100;
 
 async function lerJson(nome) {
@@ -17,8 +15,8 @@ function normalizar(vetor) {
   return vetor.map((valor) => valor / norma);
 }
 
-// O busca.js faz a média de duas semelhanças. A média dos dois vetores normalizados dá a
-// mesma nota com um vetor só, desde que ela não seja normalizada de novo.
+// A nota de uma bebida é a média da semelhança com o perfil e com a descrição. A média dos dois
+// vetores normalizados dá essa nota com um vetor só, desde que não seja normalizada de novo.
 function juntarVetores({ perfil, descricao }) {
   const a = normalizar(perfil);
   const b = normalizar(descricao);
@@ -26,20 +24,26 @@ function juntarVetores({ perfil, descricao }) {
 }
 
 // Tudo é lido e montado antes de apagar a coleção: se faltar algum dado, a antiga continua lá.
-const [bebidas, { dimensoes, itens }] = await Promise.all([lerJson('bebidas.json'), lerJson('embeddings.json')]);
+const [bebidas, { modelo, dimensoes, itens }, preparos] = await Promise.all([
+  lerJson('bebidas.json'),
+  lerJson('embeddings.json'),
+  lerJson('preparos.json').catch((erro) => {
+    if (erro.code === 'ENOENT') return {}; // sem o arquivo, só as receitas fora do padrão ficam sem preparo
+    throw erro;
+  }),
+]);
 const vetoresPorId = new Map(itens.map(({ id, vetores }) => [id, vetores]));
 const pontos = bebidas.map((bebida) => {
   const vetores = vetoresPorId.get(bebida.id);
   if (!vetores) throw new Error(`${bebida.titulo} está sem vetor. Rode: npm run dados:embeddings`);
-  return { id: bebida.id, vector: juntarVetores(vetores), payload: bebida };
+  // O modelo vai junto para a busca recusar vetores de outro modelo.
+  const payload = { ...bebida, preparoPt: preparos[bebida.id], modelo };
+  return { id: bebida.id, vector: juntarVetores(vetores), payload };
 });
 
-const qdrant = new QdrantClient({ url: URL_QDRANT });
-try {
-  await qdrant.getCollections();
-} catch (erro) {
-  throw new Error(`Não consegui falar com o Qdrant em ${URL_QDRANT}. Rode: docker compose up -d`, { cause: erro });
-}
+await qdrant.getCollections().catch((erro) => {
+  throw explicarFalha(erro);
+});
 
 await qdrant.deleteCollection(COLECAO);
 await qdrant.createCollection(COLECAO, { vectors: { size: dimensoes, distance: 'Dot' } });

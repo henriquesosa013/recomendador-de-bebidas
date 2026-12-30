@@ -2,8 +2,8 @@
 // Mostra a maior semelhança de pedidos válidos e de pedidos fora do assunto.
 // Usa só a "semelhanca": a "nota" inclui o peso das regras e esconderia o problema.
 import { CORTE_SEMELHANCA, ehSobreBebida } from '../src/servicos/assunto.js';
-import { carregarBebidas, ordenarBebidas } from '../src/servicos/busca.js';
 import { gerarEmbeddings } from '../src/servicos/ollama.js';
+import { buscarParecidas } from '../src/servicos/qdrant.js';
 import { interpretarPedido } from '../src/utils/interpretar-pedido.js';
 
 // Nenhum cita o nome de uma bebida da base, porque esses pedidos não passam pelo corte.
@@ -54,16 +54,15 @@ const FORA_DO_ASSUNTO = [
   'máquina de café expresso',
 ];
 
-async function medir(pedidos, bebidas) {
+async function medir(pedidos) {
   const vetores = await gerarEmbeddings(pedidos);
-  return pedidos
-    .map((pedido, indice) => {
-      const preferencias = interpretarPedido(pedido);
-      const ordenadas = ordenarBebidas(bebidas, vetores[indice], preferencias);
-      const maisParecida = ordenadas.reduce((a, b) => (b.semelhanca > a.semelhanca ? b : a));
-      return { pedido, semelhanca: maisParecida.semelhanca, titulo: maisParecida.titulo, expressoes: preferencias.expressoes };
-    })
-    .sort((a, b) => b.semelhanca - a.semelhanca);
+  const medidas = await Promise.all(
+    pedidos.map(async (pedido, indice) => {
+      const [{ semelhanca, titulo }] = await buscarParecidas(vetores[indice], 1);
+      return { pedido, semelhanca, titulo, expressoes: interpretarPedido(pedido).expressoes };
+    }),
+  );
+  return medidas.sort((a, b) => b.semelhanca - a.semelhanca);
 }
 
 function mostrar(nome, medidas) {
@@ -74,9 +73,8 @@ function mostrar(nome, medidas) {
   }
 }
 
-const bebidas = await carregarBebidas();
-const validos = await medir(VALIDOS, bebidas);
-const fora = await medir(FORA_DO_ASSUNTO, bebidas);
+const validos = await medir(VALIDOS);
+const fora = await medir(FORA_DO_ASSUNTO);
 mostrar('Válidos', validos);
 mostrar('Fora do assunto', fora);
 

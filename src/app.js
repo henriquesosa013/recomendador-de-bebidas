@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { criarRotaRecomendar } from './rotas/recomendar.js';
 import { ErroOllama } from './servicos/ollama.js';
+import { ErroQdrant } from './servicos/qdrant.js';
 
 const PASTA_FRONT = fileURLToPath(new URL('../public', import.meta.url));
 
@@ -23,6 +24,9 @@ export function criarApp(recomendar) {
     console.error(erro);
     if (erro instanceof ErroOllama) {
       return res.status(503).json({ erro: 'O modelo local não está disponível. O Ollama está aberto?' });
+    }
+    if (erro instanceof ErroQdrant) {
+      return res.status(503).json({ erro: 'O banco de bebidas não está disponível. O Qdrant está ligado?' });
     }
     return res.status(500).json({ erro: 'Erro interno.' });
   });
